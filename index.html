@@ -127,7 +127,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div id="payRoot"></div>
 <div id="bRoot"></div>
 <div class="cd"><span class="eb">Add a limit</span><span class="small mute">Limits repeat every month. Tap a category above to change or remove its limit.</span>
-<div class="two" style="margin-top:6px"><select id="bCat" aria-label="Category"></select><input id="bAmt" inputmode="decimal" placeholder="e.g. 2jt" aria-label="Limit per month"></div>
+<div class="two" style="margin-top:6px"><select id="bCat" aria-label="Category"></select><input id="bAmt" inputmode="decimal" placeholder="e.g. 2.000.000" aria-label="Limit per month"></div>
 <button type="button" class="go wide" id="bAdd">Add limit</button></div>
 </div>
 <div id="pl-goals" hidden>
@@ -136,7 +136,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <form id="gf" class="cd" autocomplete="off" hidden>
 <div class="sp"><span class="eb">Start something new</span><button type="button" class="lnk" id="gfClose">Cancel</button></div>
 <label for="gName" style="margin-top:4px">What are you saving for?</label><input id="gName" placeholder="Emergency fund">
-<div class="two"><div><label for="gTarget">How much</label><input id="gTarget" inputmode="decimal" placeholder="60jt"></div>
+<div class="two"><div><label for="gTarget">How much</label><input id="gTarget" inputmode="decimal" placeholder="60.000.000"></div>
 <div><label for="gSaved">Already there</label><input id="gSaved" inputmode="decimal" placeholder="0"></div></div>
 <div class="two"><div><label for="gPocket">Krom pocket</label><input id="gPocket" placeholder="Same name as in Krom"></div>
 <div><label for="gDate">Ready by</label><input id="gDate" type="month"></div></div>
@@ -173,7 +173,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div class="two"><div><label for="afPP">Payments made</label><input id="afPP" inputmode="numeric" placeholder="9"></div><div><label for="afPM">Monthly payment</label><input id="afPM" inputmode="decimal" placeholder="6.679.032"></div></div></div>
 <div id="afCc" hidden><p class="small mute" style="margin:12px 0 0"><b>Credit card bill.</b> Purchases from the start day until the day before it next month make one bill.</p>
 <div class="two"><div><label for="afCyc">Bill starts on day</label><input id="afCyc" inputmode="numeric" placeholder="15"></div><div><label for="afDue">Due day</label><input id="afDue" inputmode="numeric" placeholder="e.g. 29"></div></div>
-<label for="afLim">Credit limit (optional)</label><input id="afLim" inputmode="decimal" placeholder="e.g. 10jt"></div>
+<label for="afLim">Credit limit (optional)</label><input id="afLim" inputmode="decimal" placeholder="e.g. 10.000.000"></div>
 <p class="small mute" id="afGoldN" hidden style="margin-top:8px">Update the price per gram whenever you like. The value is grams × price.</p>
 <label>Money from these apps lands here</label><div class="srcs" id="afSrc"></div>
 <p class="small mute" style="margin-top:10px">To match your banking app, type the real balance and save. I start counting again from that moment.</p>
@@ -1583,6 +1583,12 @@ function enhanceSelects(){document.querySelectorAll('select:not([data-pk])').for
 let pkQ=false;new MutationObserver(()=>{if(pkQ)return;pkQ=true;queueMicrotask(()=>{pkQ=false;enhanceSelects()})}).observe(document.body,{childList:true,subtree:true});
 enhanceSelects();
 
+// money boxes: show thousands dots while typing (iPhone number pad has no letters)
+const NOFMT=new Set(['afG','afPG']);
+document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||el.getAttribute('inputmode')!=='decimal'||NOFMT.has(el.id))return;
+  const v=el.value;if(/[a-z]/i.test(v))return;const atEnd=el.selectionStart===v.length,digits=v.replace(/[^\d]/g,'');const f=digits?(+digits).toLocaleString('id-ID'):'';
+  if(f!==v&&atEnd){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(err){}}},true);
+
 // ===== Pay cycle, fixed costs, debt-to-income, salary nudge
 let planS={};
 function payDate(mi){const y=Math.floor(mi/12),m=mi%12,dim=new Date(y,m+1,0).getDate(),d=new Date(y,m,Math.min(planS.payDay||28,dim));const w=d.getDay();
@@ -1643,9 +1649,9 @@ function payCard(){
 function payForm(){
   const f=planS.fixed||[];
   return '<div class="cd" id="payForm"><span class="eb">Pay and fixed costs</span>'+
-   '<div class="two"><div><label for="pySal">Take-home pay</label><input id="pySal" inputmode="decimal" value="'+((planS.salaryDraft||planS.salary)?Math.round(planS.salaryDraft||planS.salary).toLocaleString('id-ID'):'')+'" placeholder="16jt"></div><div><label for="pyDay">Payday</label><input id="pyDay" inputmode="numeric" value="'+(planS.payDay||28)+'"></div></div>'+
+   '<div class="two"><div><label for="pySal">Take-home pay</label><input id="pySal" inputmode="decimal" value="'+((planS.salaryDraft||planS.salary)?Math.round(planS.salaryDraft||planS.salary).toLocaleString('id-ID'):'')+'" placeholder="16.000.000"></div><div><label for="pyDay">Payday</label><input id="pyDay" inputmode="numeric" value="'+(planS.payDay||28)+'"></div></div>'+
    '<label>If payday falls on a Sunday</label><div class="row"><button type="button" class="chip'+(planS.sun!=='mon'?' on':'')+'" data-pysun="fri">Friday before</button><button type="button" class="chip'+(planS.sun==='mon'?' on':'')+'" data-pysun="mon">Monday after</button></div><span class="small mute" style="font-size:12px;margin-top:4px">On a Saturday it is always the Friday before.</span>'+
-   '<label for="pySave">Put aside each pay cycle (optional)</label><input id="pySave" inputmode="decimal" value="'+esc(planS.saveDraft!=null?planS.saveDraft:(planS.save?Math.round(planS.save).toLocaleString('id-ID'):''))+'" placeholder="e.g. 2jt for your goals">'+
+   '<label for="pySave">Put aside each pay cycle (optional)</label><input id="pySave" inputmode="decimal" value="'+esc(planS.saveDraft!=null?planS.saveDraft:(planS.save?Math.round(planS.save).toLocaleString('id-ID'):''))+'" placeholder="e.g. 2.000.000">'+
    '<label style="margin-top:16px">Fixed costs</label><span class="small mute" style="font-size:12px">Your BSI installment is added on its own from the Wallet.</span>'+
    f.map(c=>'<div class="sp" style="padding:8px 0;border-top:1px solid var(--ln)"><span>'+esc(c.name)+' <span class="small mute">· '+esc(sh(c.amount))+(c.day?' · '+ord(c.day):'')+'</span></span><button type="button" class="lnk" data-pydel="'+esc(c.id)+'">Remove</button></div>').join('')+
    '<div class="two" style="margin-top:6px"><input id="pyFn" placeholder="Name, e.g. Kos"><input id="pyFa" inputmode="decimal" placeholder="Amount"></div><div class="two" style="margin-top:8px"><input id="pyFd" inputmode="numeric" placeholder="Day of month (optional)"><select id="pyFk" aria-label="Kind"><option value="bill">Bill</option><option value="subscription">Subscription</option><option value="installment">Installment or loan</option></select></div>'+
