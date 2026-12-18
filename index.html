@@ -1388,7 +1388,7 @@ $('wRoot').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');i
 let goldUI={busy:false,err:''},goldS={},sampleNS,sampleOK=null,goldAutoDone=false;
 async function getSample(){if(sampleOK!==null)return sampleNS;try{const C=window.claude;sampleNS=C&&C.use?await C.use('sample'):null;if(sampleNS){let l=null;try{l=await sampleNS.limits()}catch(e){}sampleOK=!!(l&&l.webSearch)}else sampleOK=false}catch(e){sampleOK=false;sampleNS=null}return sampleNS}
 const goldToday=()=>goldS.last&&goldS.ts&&dkey(goldS.ts)===dkey(Date.now())?goldS.last:null;
-function goldBox(a){if(window.__standalone)return '';
+function goldBox(a){if(window.__standalone){const g=hrta;return '<div class="gpb"><b style="font-size:13px">BSI Gold buyback price</b>'+(g?'<span class="gpv">'+esc(rp(g.buy))+' <span class="small mute" style="font-family:Inter,sans-serif;font-weight:500;letter-spacing:0">per gram</span></span><span class="small mute">'+esc('HRTA Gold, series Gold'+(g.date?' · '+new Date(g.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'')+(g.time?' '+g.time+' WIB':'')+(g.base?' · selling price '+rp(g.base):''))+'</span><span class="small" style="color:var(--po);font-weight:600">Updates on its own twice a day.</span>':'<span class="small mute">Waiting for today\'s price. It updates on its own twice a day.</span>')+'</div>'}
   const r=goldS.last,fresh=goldToday(),applied=r&&a.pgram&&Math.round(a.pgram)===Math.round(r.buy);
   let h='<div class="gpb"><div class="sp"><b style="font-size:13px">BSI Gold buyback price</b>'+(goldUI.busy?'<span class="small mute">Checking…</span>':'')+'</div>';
   if(r)h+='<span class="gpv">'+esc(rp(r.buy))+' <span class="small mute" style="font-family:Inter,sans-serif;font-weight:500;letter-spacing:0">per gram</span></span><span class="small mute">'+esc('Price for '+(r.date?new Date(r.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'today')+(r.base?' · selling price '+rp(r.base)+' per gram':'')+(r.note?' · '+r.note:'')+'. Checked '+(fresh?'today':new Date(goldS.ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+'.')+'</span>'+(r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title||r.url)+'</a>':'')+
@@ -1420,7 +1420,12 @@ $('wRoot').addEventListener('click',async e=>{
   if(e.target.closest('[data-gpcheck]'))return checkGold(false);
   const u=e.target.closest('[data-gpuse]');if(u&&db&&goldS.last){const r=goldS.last;try{await docL('accounts',u.dataset.gpuse).update({pgram:r.buy,pdate:r.date?Date.parse(r.date+'T12:00:00'):Date.now(),psrc:'BSI Gold buyback'})}catch(err){}}
 });
-function goldAuto(){if(goldAutoDone||!goldS.auto||goldToday())return;if(![...acc.values()].some(a=>a.plan&&a.plan.n>0))return;goldAutoDone=true;setTimeout(()=>checkGold(true),4000)}
+let hrta=null,hrtaDone=false;
+async function hrtaGold(){try{const r=await fetch('gold.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!(j&&j.buy>5e5&&j.buy<2e7))return;hrta=j;
+  const pd=j.date?Date.parse(j.date+'T12:00:00'):Date.now();
+  for(const a of acc.values()){if(!((a.plan&&a.plan.n>0)||(a.kind==='invest'&&a.grams>0)))continue;if(Math.round(a.pgram||0)!==Math.round(j.buy)&&db){try{await docL('accounts',a.id).update({pgram:j.buy,pdate:pd,psrc:'BSI Gold buyback, HRTA'})}catch(e){}}}
+  renderWealth()}catch(e){}}
+function goldAuto(){if(window.__standalone){if(!hrtaDone&&acc.size){hrtaDone=true;setTimeout(hrtaGold,1500)}return}if(goldAutoDone||!goldS.auto||goldToday())return;if(![...acc.values()].some(a=>a.plan&&a.plan.n>0))return;goldAutoDone=true;setTimeout(()=>checkGold(true),4000)}
 
 // ===== Habits per category (for budgeting)
 function habits(){

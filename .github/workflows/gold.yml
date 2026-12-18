@@ -1,0 +1,63 @@
+name: Gold price
+
+# Reads the BSI Gold (HRTA "Gold" series) buyback price twice a day
+# and saves it to gold.json, which iPocket reads.
+on:
+  schedule:
+    - cron: '15 2,9 * * *'   # 09:15 and 16:15 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install a headless browser
+        run: |
+          cd /tmp && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Read today's price
+        run: |
+          cat > /tmp/gold.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'fs';
+          const b = await chromium.launch();
+          const p = await b.newPage();
+          await p.goto('https://hrtagold.id/en/gold-price', { waitUntil: 'domcontentloaded', timeout: 60000 });
+          await p.waitForSelector('table tr td', { timeout: 45000 });
+          await p.waitForTimeout(1500);
+          const r = await p.evaluate(() => {
+            const rows = [...document.querySelectorAll('table tr')].map(tr => [...tr.querySelectorAll('td,th')].map(td => td.innerText.replace(/\s+/g, ' ').trim()));
+            let sec = '', hit = null;
+            for (const c of rows) {
+              if (c.length === 1) { sec = c[0].toLowerCase(); continue; }
+              if (sec === 'gold' && /^1\s*gr/i.test(c[0]) && !hit) hit = c;
+            }
+            const t = document.body.innerText;
+            const d = (t.match(/Tanggal\s*\n?\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})/) || [])[1] || null;
+            const j = (t.match(/Jam\s*\n?\s*(\d{1,2}[.:]\d{2})/) || [])[1] || null;
+            return { hit, d, j };
+          });
+          await b.close();
+          if (!r.hit) throw new Error('Could not find the 1 gram row of the Gold series');
+          const num = s => Number(String(s || '').replace(/[^\d]/g, ''));
+          const base = num(r.hit[1]), buy = num(r.hit[2]);
+          if (!(buy > 500000 && buy < 20000000)) throw new Error('Unexpected buyback price: ' + buy);
+          const M = { januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6, juli: 7, agustus: 8, september: 9, oktober: 10, november: 11, desember: 12, january: 1, february: 2, march: 3, may: 5, june: 6, july: 7, august: 8, october: 10, december: 12 };
+          let date = null;
+          if (r.d) { const [dd, mm, yy] = r.d.split(/\s+/); const m = M[mm.toLowerCase()]; if (m) date = yy + '-' + String(m).padStart(2, '0') + '-' + String(dd).padStart(2, '0'); }
+          const out = { source: 'HRTA Gold, series Gold (BSI Gold)', url: 'https://hrtagold.id/en/gold-price', buy, base: base || null, date, time: r.j, checked: new Date().toISOString() };
+          fs.writeFileSync(process.env.GITHUB_WORKSPACE + '/gold.json', JSON.stringify(out, null, 1) + '\n');
+          console.log(out);
+          JS
+          node /tmp/gold.mjs
+      - name: Save it
+        run: |
+          git config user.name "iPocket bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gold.json
+          git diff --cached --quiet || (git commit -m "Gold price $(date -u +%F)" && git push)
