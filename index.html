@@ -83,6 +83,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <main class="view col" id="v-dashboard">
 <div class="hi"><div><h1>Hi, Ghifari!</h1><p>Here is how things look today.</p><p id="who">Connecting…</p></div></div>
 <div class="sync"><p><i></i><span id="gmStat">Checking Gmail…</span></p><button type="button" id="gmBtn2" aria-label="Check Gmail now"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F1E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg>Check now</button></div>
+<a href="#import" class="lnk" style="display:inline-flex;align-items:center;margin:4px 22px 0;font-size:12px">Bring in older emails or paste notes</a>
 <div class="cd dk hero" id="hHero"></div>
 <div class="nudge" id="hPay" hidden></div>
 <div class="nudge" id="hReviewBox" hidden><span><b id="hReview">0 things</b> need a quick look</span><a href="#transactions" id="goReview">Take a look</a></div>
@@ -1754,7 +1755,13 @@ async function syncGmail(fromDate){
     if(isNaN(since))since=new Date(new Date().getFullYear(),new Date().getMonth(),1);
     const q='from:('+Object.keys(GM).join(' OR ')+') after:'+qDate(since);
     say('Looking for transaction emails…');
-    const ids=((await mcp.fetchList(q,fromDate?600:250))||{}).ids||[];
+    let ids=[];
+    if(fromDate){const seenIds=new Set();let a=new Date(since.getFullYear(),since.getMonth(),since.getDate());const end=new Date();
+      while(a<end){const b=new Date(a.getFullYear(),a.getMonth()+1,1);say('Looking for emails in '+a.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'…');
+        const qq='from:('+Object.keys(GM).join(' OR ')+') after:'+qDate(a)+' before:'+qDate(b);
+        for(const id of (((await mcp.fetchList(qq,600))||{}).ids||[]))if(!seenIds.has(id)){seenIds.add(id);ids.push(id)}
+        a=b}}
+    else ids=((await mcp.fetchList(q,250))||{}).ids||[];
     const ignored=new Set(gset.ignored||[]),known=new Set([...tx.keys()].filter(k=>k.startsWith('tx_gm_')).map(k=>k.slice(6)));
     const todo=ids.filter(id=>!known.has(id)&&!ignored.has(id));
     const items=[];
