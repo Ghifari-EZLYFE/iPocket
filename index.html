@@ -127,7 +127,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div id="payRoot"></div>
 <div id="bRoot"></div>
 <div class="cd"><span class="eb">Add a limit</span><span class="small mute">Limits repeat every month. Tap a category above to change or remove its limit.</span>
-<div class="two" style="margin-top:6px"><select id="bCat" aria-label="Category"></select><input id="bAmt" inputmode="decimal" placeholder="e.g. 2.000.000" aria-label="Limit per month"></div>
+<div class="two" style="margin-top:6px"><select id="bCat" aria-label="Category"></select><input id="bAmt" inputmode="text" autocomplete="off" data-money placeholder="e.g. 2 jt" aria-label="Limit per month"></div>
 <button type="button" class="go wide" id="bAdd">Add limit</button></div>
 </div>
 <div id="pl-goals" hidden>
@@ -136,8 +136,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <form id="gf" class="cd" autocomplete="off" hidden>
 <div class="sp"><span class="eb">Start something new</span><button type="button" class="lnk" id="gfClose">Cancel</button></div>
 <label for="gName" style="margin-top:4px">What are you saving for?</label><input id="gName" placeholder="Emergency fund">
-<div class="two"><div><label for="gTarget">How much</label><input id="gTarget" inputmode="decimal" placeholder="60.000.000"></div>
-<div><label for="gSaved">Already there</label><input id="gSaved" inputmode="decimal" placeholder="0"></div></div>
+<div class="two"><div><label for="gTarget">How much</label><input id="gTarget" inputmode="text" autocomplete="off" data-money placeholder="60 jt"></div>
+<div><label for="gSaved">Already there</label><input id="gSaved" inputmode="text" autocomplete="off" data-money placeholder="0"></div></div>
 <div class="two"><div><label for="gPocket">Krom pocket</label><input id="gPocket" placeholder="Same name as in Krom"></div>
 <div><label for="gDate">Ready by</label><input id="gDate" type="month"></div></div>
 <button type="submit" class="go wide" style="margin-top:12px">Add goal</button>
@@ -165,15 +165,15 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <form id="af" autocomplete="off">
 <div class="two"><div><label for="afName">Name</label><input id="afName" placeholder="BCA Tahapan"></div>
 <div><label for="afKind">Type</label><select id="afKind"></select></div></div>
-<div class="two"><div><label for="afBal" id="afBalL">Current balance</label><input id="afBal" inputmode="decimal" placeholder="0"></div>
+<div class="two"><div><label for="afBal" id="afBalL">Current balance</label><input id="afBal" inputmode="text" autocomplete="off" data-money placeholder="0"></div>
 <div><label for="afNo">Last 4 digits</label><input id="afNo" inputmode="numeric" maxlength="4" placeholder="Optional"></div></div>
-<div class="two" id="afGold" hidden><div><label for="afG">Gold held (grams)</label><input id="afG" inputmode="decimal" placeholder="Empty for installments"></div><div><label for="afP">Gold price per gram</label><input id="afP" inputmode="decimal" placeholder="2.335.000"></div></div>
+<div class="two" id="afGold" hidden><div><label for="afG">Gold held (grams)</label><input id="afG" inputmode="decimal" placeholder="Empty for installments"></div><div><label for="afP">Gold price per gram</label><input id="afP" inputmode="text" autocomplete="off" data-money placeholder="2.335.000"></div></div>
 <div id="afPlan" hidden><p class="small mute" style="margin:12px 0 0"><b>Gold installment</b> (like BSI). Only the grams you have paid for count toward your total.</p>
 <div class="two"><div><label for="afPG">Total grams</label><input id="afPG" inputmode="decimal" placeholder="50"></div><div><label for="afPN">Number of payments</label><input id="afPN" inputmode="numeric" placeholder="24"></div></div>
-<div class="two"><div><label for="afPP">Payments made</label><input id="afPP" inputmode="numeric" placeholder="9"></div><div><label for="afPM">Monthly payment</label><input id="afPM" inputmode="decimal" placeholder="6.679.032"></div></div></div>
+<div class="two"><div><label for="afPP">Payments made</label><input id="afPP" inputmode="numeric" placeholder="9"></div><div><label for="afPM">Monthly payment</label><input id="afPM" inputmode="text" autocomplete="off" data-money placeholder="6.679.032"></div></div></div>
 <div id="afCc" hidden><p class="small mute" style="margin:12px 0 0"><b>Credit card bill.</b> Purchases from the start day until the day before it next month make one bill.</p>
 <div class="two"><div><label for="afCyc">Bill starts on day</label><input id="afCyc" inputmode="numeric" placeholder="15"></div><div><label for="afDue">Due day</label><input id="afDue" inputmode="numeric" placeholder="e.g. 29"></div></div>
-<label for="afLim">Credit limit (optional)</label><input id="afLim" inputmode="decimal" placeholder="e.g. 10.000.000"></div>
+<label for="afLim">Credit limit (optional)</label><input id="afLim" inputmode="text" autocomplete="off" data-money placeholder="e.g. 10 jt"></div>
 <p class="small mute" id="afGoldN" hidden style="margin-top:8px">Update the price per gram whenever you like. The value is grams × price.</p>
 <label>Money from these apps lands here</label><div class="srcs" id="afSrc"></div>
 <p class="small mute" style="margin-top:10px">To match your banking app, type the real balance and save. I start counting again from that moment.</p>
@@ -316,7 +316,7 @@ pre.sc{background:var(--card);padding:10px 12px;font:13.5px/1.5 ui-monospace,Men
 <div class="row" style="justify-content:space-between"><h3 id="eTitle">Transaction</h3><button type="button" id="eClose">Close</button></div>
 <p class="small" id="eInfo" style="margin-top:8px"></p>
 <div class="two"><div><label for="eType">Type</label><select id="eType"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select></div>
-<div><label for="eAmt">Amount</label><input id="eAmt" inputmode="decimal"></div></div>
+<div><label for="eAmt">Amount</label><input id="eAmt" inputmode="text" autocomplete="off" data-money></div></div>
 <label for="eMer">Merchant / description</label><input id="eMer">
 <div class="two"><div><label for="eCat">Category</label><select id="eCat"></select></div>
 <div><label for="eAcc">Account</label><select id="eAcc"></select></div></div>
@@ -1254,7 +1254,7 @@ function renderBudget(){
   h+=cats.map(c=>{const b=bmap[c],s=by[c]||0,k=kCat(c),p=b&&b.limit?s/b.limit*100:0,warn=b&&p>=85,open=bOpen===c;
     const right=!b?'<span class="pc">No limit</span>':p>100?'<span class="warn">Over</span>':warn?'<span class="warn">Almost there</span>':'<span class="pc">'+Math.round(p)+'%</span>';
     return '<div class="cd" style="margin-top:10px;padding:14px;gap:2px"><button type="button" class="bt" data-bedit="'+esc(c)+'">'+tile(k)+'<div><b>'+esc(c)+'</b><span>'+esc(sh(s))+(b?' of '+esc(sh(b.limit)):' spent')+'</span></div>'+right+'</button>'+(b?'<div style="margin-top:8px">'+pill(p,warn?K.NG:IC[k][2],10)+'</div>':'')+
-      (open?'<div class="bed"><input inputmode="decimal" data-blim="'+esc(c)+'" value="'+(b?Math.round(b.limit).toLocaleString('id-ID'):'')+'" placeholder="Limit per month" aria-label="Limit for '+esc(c)+'"><button type="button" class="go" data-bsave="'+esc(c)+'">Save</button>'+(b?'<button type="button" data-bdel="'+esc(c)+'">Remove</button>':'')+'</div>':'')+'</div>'}).join('')||'<div class="cd"><p class="empty">No spending or limits this month yet.</p></div>';
+      (open?'<div class="bed"><input inputmode="text" autocomplete="off" data-money data-blim="'+esc(c)+'" value="'+(b?Math.round(b.limit).toLocaleString('id-ID'):'')+'" placeholder="Limit per month" aria-label="Limit for '+esc(c)+'"><button type="button" class="go" data-bsave="'+esc(c)+'">Save</button>'+(b?'<button type="button" data-bdel="'+esc(c)+'">Remove</button>':'')+'</div>':'')+'</div>'}).join('')||'<div class="cd"><p class="empty">No spending or limits this month yet.</p></div>';
   if(tot>0&&cur&&tot-spent>0){const w=cats.find(c=>bmap[c]&&(by[c]||0)/bmap[c].limit>=.85);
     h+='<div class="cd" style="padding:16px"><div class="tipc">'+bolt()+'<div><b>You can spend about '+esc(sh((tot-spent)/lft))+' a day</b><span class="m">'+esc('That is '+sh(tot-spent)+' across the next '+lft+' days.'+(w?' '+w+' is close to its limit, so go easy there.':' Everything is within its limit.'))+'</span></div></div></div>'}
   $('bRoot').innerHTML=h;
@@ -1307,10 +1307,10 @@ function renderGoal(){
   R.innerHTML='<div class="pt"><h1>'+esc(g.name)+'</h1><span class="sub">'+esc(g.pocket?'Kept in your '+g.pocket+' pocket.':'Not linked to a pocket yet.')+'</span><div class="acts"><a href="#budget" class="ibtn" data-plgoals aria-label="Back to goals">'+svg(IP.back,K.FG,20,2)+'</a></div></div>'+
    '<div class="cd dk hero" style="margin-top:8px;gap:4px"><div class="sp"><div style="display:flex;align-items:center;gap:10px;min-width:0">'+tile(k,40)+'<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:14px">'+esc(g.name)+'</b><span style="font-size:12px;color:var(--mud)">'+esc(g.pocket?'Kept in Krom · '+g.pocket+' pocket':'Add the Krom pocket name to link it')+'</span></div></div><span class="bdg">'+Math.round(p)+'%</span></div><span class="big" style="font-size:46px;margin-top:6px">'+esc(sh(saved))+'</span><span class="hs">of '+esc(sh(tgt))+(tgt>saved?' · '+esc(sh(tgt-saved))+' still to go':' · done!')+'</span><div style="margin-top:8px">'+segbar(24,Math.round(p/100*24),K.LIME,K.SEGOFF)+'</div><div class="st2"><div><span class="lab">Ready by</span><b class="kv num">'+esc(n.mk!=null?mkShort(n.mk)+' '+Math.floor(n.mk/12):'No date yet')+'</b></div><div><span class="lab">Needs</span><b class="kv num">'+esc(n.mk!=null?n.need:'–')+'</b></div></div></div>'+
    '<div class="cd" style="gap:4px">'+eb('Put something aside')+'<span class="small mute" style="line-height:1.45">'+esc('This adds to the goal. Pick an account if you also want it logged as money moved to '+(kromA?kromA.name:'your pocket')+'.')+'</span><div class="qamt">'+chips.map(v=>'<button type="button" class="chip'+(v===gAmt?' on':'')+'" data-gq="'+v+'">'+esc(sh(v))+'</button>').join('')+'</div>'+
-   '<div class="inr"><input inputmode="decimal" id="gOther" placeholder="Other amount" aria-label="Other amount"></div>'+
+   '<div class="inr"><input inputmode="text" autocomplete="off" data-money id="gOther" placeholder="Other amount" aria-label="Other amount"></div>'+
    '<div class="fromr"><span>Take it from</span><select id="gFrom" aria-label="Take it from">'+'<option value="">Just track it</option>'+[...acc.values()].filter(a=>a.kind!=='invest'&&a.kind!=='credit'&&a.id!==kromA?.id).map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div>'+
    '<button type="button" class="go wide" id="gPut">Put aside '+esc(sh(gAmt))+'</button></div>'+
-   '<div class="cd" style="gap:4px">'+eb('Krom says something different?')+'<span class="small mute" style="line-height:1.45">Type the pocket balance from your Krom app and I will catch up. Handy if you topped it up straight from Krom.</span><div class="inr"><input inputmode="decimal" id="gMatchV" placeholder="'+esc(Math.round(saved).toLocaleString('id-ID'))+'" aria-label="Pocket balance in Krom"><button type="button" class="outl" id="gMatch">Match</button></div></div>'+
+   '<div class="cd" style="gap:4px">'+eb('Krom says something different?')+'<span class="small mute" style="line-height:1.45">Type the pocket balance from your Krom app and I will catch up. Handy if you topped it up straight from Krom.</span><div class="inr"><input inputmode="text" autocomplete="off" data-money id="gMatchV" placeholder="'+esc(Math.round(saved).toLocaleString('id-ID'))+'" aria-label="Pocket balance in Krom"><button type="button" class="outl" id="gMatch">Match</button></div></div>'+
    '<div class="cd g0"><div class="sp">'+eb('What you have put aside')+'<span class="small mute" style="font-size:12px">'+hist.length+(hist.length===1?' time':' times')+'</span></div>'+(hist.length?hist.slice(0,12).map((x,i)=>'<div class="rw'+(i?'':' f')+'" style="cursor:default">'+tile(x.a>=0?'in':'up')+'<span class="t"><b>'+(x.m?'Matched with Krom':x.a>=0?'Put aside':'Taken out')+'</b><span>'+esc((x.from?'From '+(acc.get(x.from)?.name||'an account')+' · ':'')+new Date(x.ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+'</span></span><b class="a" style="color:'+(x.a>=0?K.PO:K.NG)+'">'+(x.a>=0?'+':'−')+esc(sh(Math.abs(x.a)).replace('−',''))+'</b></div>').join(''):'<p class="empty" style="padding-top:10px">Nothing yet. Your first one will show up here.</p>')+'</div>'+
    '<div class="cd"><button type="button" class="lnk" id="gDel">Delete this goal</button></div>';
 }
@@ -1543,7 +1543,7 @@ function ccCard(a){
    '<div class="gold3"><div><span>Owed now</span><b>'+esc(sh(I.owed))+'</b><span>'+(I.owedEst?'estimate':'all bills')+'</span></div><div><span>Paid this bill</span><b>'+esc(sh(I.paid))+'</b><span>since '+esc(dmy(I.prev.e))+'</span></div><div><span>Limit used</span><b>'+(lim?Math.round(I.owed/lim*100)+'%':'–')+'</b><span>'+(lim?'of '+esc(sh(lim)):'add a limit')+'</span></div></div>'+
    (lim?'<div style="margin-top:8px">'+pill(I.owed/lim*100,I.owed/lim>.8?K.NG:'#3E73B0',8)+'</div>':'')+
    '<div class="sold"><span><b>How this works.</b> Purchases on the card land in the current bill. When the bill closes on '+endTxt(a.cyc||15)+' it becomes the last bill, and payments from Livin\' count toward it. Mandiri does not email every purchase, so the current bill only shows what reached the app.</span>'+(I.owedEst?'<span style="color:var(--ng)">Type what you owe right now so the total is exact.</span>':'')+'</div>'+
-   '<div class="inr"><input inputmode="decimal" data-ccstm="'+esc(a.id)+'" placeholder="Statement total for '+esc(dmy(I.prev.e-864e5))+'" aria-label="Statement total"><button type="button" class="outl" data-ccmatch="'+esc(a.id)+'">Match</button></div>'+
+   '<div class="inr"><input inputmode="text" autocomplete="off" data-money data-ccstm="'+esc(a.id)+'" placeholder="Statement total for '+esc(dmy(I.prev.e-864e5))+'" aria-label="Statement total"><button type="button" class="outl" data-ccmatch="'+esc(a.id)+'">Match</button></div>'+
    '<button type="button" class="go wide" data-ccedit="'+esc(a.id)+'" style="margin-top:6px">'+(I.owedEst?'Set what you owe':'Card settings')+'</button></div>';
 }
 $('wRoot').addEventListener('click',async e=>{
@@ -1585,8 +1585,8 @@ enhanceSelects();
 
 // money boxes: show thousands dots while typing (iPhone number pad has no letters)
 const NOFMT=new Set(['afG','afPG']);
-document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||el.getAttribute('inputmode')!=='decimal'||NOFMT.has(el.id))return;
-  const v=el.value;if(/[a-z]/i.test(v))return;const atEnd=el.selectionStart===v.length,digits=v.replace(/[^\d]/g,'');const f=digits?(+digits).toLocaleString('id-ID'):'';
+document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||!el.hasAttribute('data-money')||NOFMT.has(el.id))return;
+  const v=el.value;if(!/^[\d.]+$/.test(v))return;const atEnd=el.selectionStart===v.length,digits=v.replace(/[^\d]/g,'');const f=digits?(+digits).toLocaleString('id-ID'):'';
   if(f!==v&&atEnd){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(err){}}},true);
 
 // ===== Pay cycle, fixed costs, debt-to-income, salary nudge
@@ -1649,12 +1649,12 @@ function payCard(){
 function payForm(){
   const f=planS.fixed||[];
   return '<div class="cd" id="payForm"><span class="eb">Pay and fixed costs</span>'+
-   '<div class="two"><div><label for="pySal">Take-home pay</label><input id="pySal" inputmode="decimal" value="'+((planS.salaryDraft||planS.salary)?Math.round(planS.salaryDraft||planS.salary).toLocaleString('id-ID'):'')+'" placeholder="16.000.000"></div><div><label for="pyDay">Payday</label><input id="pyDay" inputmode="numeric" value="'+(planS.payDay||28)+'"></div></div>'+
+   '<div class="two"><div><label for="pySal">Take-home pay</label><input id="pySal" inputmode="text" autocomplete="off" data-money value="'+((planS.salaryDraft||planS.salary)?Math.round(planS.salaryDraft||planS.salary).toLocaleString('id-ID'):'')+'" placeholder="16 jt"></div><div><label for="pyDay">Payday</label><input id="pyDay" inputmode="numeric" value="'+(planS.payDay||28)+'"></div></div>'+
    '<label>If payday falls on a Sunday</label><div class="row"><button type="button" class="chip'+(planS.sun!=='mon'?' on':'')+'" data-pysun="fri">Friday before</button><button type="button" class="chip'+(planS.sun==='mon'?' on':'')+'" data-pysun="mon">Monday after</button></div><span class="small mute" style="font-size:12px;margin-top:4px">On a Saturday it is always the Friday before.</span>'+
-   '<label for="pySave">Put aside each pay cycle (optional)</label><input id="pySave" inputmode="decimal" value="'+esc(planS.saveDraft!=null?planS.saveDraft:(planS.save?Math.round(planS.save).toLocaleString('id-ID'):''))+'" placeholder="e.g. 2.000.000">'+
+   '<label for="pySave">Put aside each pay cycle (optional)</label><input id="pySave" inputmode="text" autocomplete="off" data-money value="'+esc(planS.saveDraft!=null?planS.saveDraft:(planS.save?Math.round(planS.save).toLocaleString('id-ID'):''))+'" placeholder="e.g. 2 jt">'+
    '<label style="margin-top:16px">Fixed costs</label><span class="small mute" style="font-size:12px">Your BSI installment is added on its own from the Wallet.</span>'+
    f.map(c=>'<div class="sp" style="padding:8px 0;border-top:1px solid var(--ln)"><span>'+esc(c.name)+' <span class="small mute">· '+esc(sh(c.amount))+(c.day?' · '+ord(c.day):'')+'</span></span><button type="button" class="lnk" data-pydel="'+esc(c.id)+'">Remove</button></div>').join('')+
-   '<div class="two" style="margin-top:6px"><input id="pyFn" placeholder="Name, e.g. Kos"><input id="pyFa" inputmode="decimal" placeholder="Amount"></div><div class="two" style="margin-top:8px"><input id="pyFd" inputmode="numeric" placeholder="Day of month (optional)"><select id="pyFk" aria-label="Kind"><option value="bill">Bill</option><option value="subscription">Subscription</option><option value="installment">Installment or loan</option></select></div>'+
+   '<div class="two" style="margin-top:6px"><input id="pyFn" placeholder="Name, e.g. Kos"><input id="pyFa" inputmode="text" autocomplete="off" data-money placeholder="Amount"></div><div class="two" style="margin-top:8px"><input id="pyFd" inputmode="numeric" placeholder="Day of month (optional)"><select id="pyFk" aria-label="Kind"><option value="bill">Bill</option><option value="subscription">Subscription</option><option value="installment">Installment or loan</option></select></div>'+
    '<button type="button" data-pyadd style="margin-top:8px">Add fixed cost</button>'+
    '<button type="button" class="go wide" data-pysave style="margin-top:14px">Save</button><button type="button" class="lnk" data-pyclose style="align-self:center">Close</button></div>';
 }
