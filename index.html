@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261218170805"</script>
-<script src="standalone.js?v=20261218170805"></script>
+<script>window.__ipBuild="20261219104619"</script>
+<script src="standalone.js?v=20261219104619"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -176,6 +176,11 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div id="afCc" hidden><p class="small mute" style="margin:12px 0 0"><b>Credit card bill.</b> Purchases from the start day until the day before it next month make one bill.</p>
 <div class="two"><div><label for="afCyc">Bill starts on day</label><input id="afCyc" inputmode="numeric" placeholder="15"></div><div><label for="afDue">Due day</label><input id="afDue" inputmode="numeric" placeholder="e.g. 29"></div></div>
 <label for="afLim">Credit limit (optional)</label><input id="afLim" inputmode="text" autocomplete="off" data-money placeholder="e.g. 10 jt"></div>
+<div id="afBar" hidden><div class="two"><div><label for="afBrand">Brand</label><select id="afBrand"><option value="ubs">UBS</option><option value="bsi">BSI Gold</option><option value="antam">Antam</option><option value="g24">Galeri 24</option></select></div><div><label for="afBs">Bar size (grams)</label><input id="afBs" inputmode="decimal" placeholder="5"></div></div>
+<div class="two"><div><label for="afBn">How many bars</label><input id="afBn" inputmode="numeric" placeholder="1"></div><div><label for="afBc">What you paid (optional)</label><input id="afBc" inputmode="text" autocomplete="off" data-money placeholder="11 jt"></div></div>
+<p class="small mute" style="margin-top:8px">Valued at today's buyback price for that bar size. It updates on its own twice a day.</p></div>
+<div id="afStock" hidden><div class="two"><div><label for="afSi">Money you put in</label><input id="afSi" inputmode="text" autocomplete="off" data-money placeholder="20 jt"></div><div><label for="afSp">Floating profit or loss</label><input id="afSp" placeholder="+1,2 jt or -800 rb"></div></div>
+<p class="small mute" style="margin-top:8px">Update these whenever you check your broker app. Value = money in + floating profit or loss.</p></div>
 <p class="small mute" id="afGoldN" hidden style="margin-top:8px">Update the price per gram whenever you like. The value is grams × price.</p>
 <label>Money from these apps lands here</label><div class="srcs" id="afSrc"></div>
 <p class="small mute" style="margin-top:10px">To match your banking app, type the real balance and save. I start counting again from that moment.</p>
@@ -613,8 +618,8 @@ const CAT_T=['Transfer','Top-up'];
 const UNC='Uncategorized';
 const SRC={bca:'BCA',livin:"Livin' Mandiri",mcc:'Mandiri Credit Card',krom:'Krom',gopay:'GoPay',dana:'DANA',ovo:'OVO',gmail:'Gmail',shot:'Screenshot',manual:'Manual',other:'Other'};
 const BANKSRC=['bca','livin','mcc','krom','gopay','dana','ovo'];
-const KIND={bank:'Bank',ewallet:'E-wallet',cash:'Cash',invest:'Investment',credit:'Credit card / paylater'};
-const PRESETS=[['BCA','bank','bca'],["Livin' Mandiri",'bank','livin'],['Mandiri Credit Card','credit','mcc'],['Krom','bank','krom'],['GoPay','ewallet','gopay'],['DANA','ewallet','dana'],['OVO','ewallet','ovo'],['BSI Cicilan Emas','invest',''],['Cash','cash','']];
+const KIND={bank:'Bank',ewallet:'E-wallet',cash:'Cash',invest:'Investment',bar:'Gold bars',stock:'Stocks',credit:'Credit card / paylater'};
+const PRESETS=[['BCA','bank','bca'],["Livin' Mandiri",'bank','livin'],['Mandiri Credit Card','credit','mcc'],['Krom','bank','krom'],['GoPay','ewallet','gopay'],['DANA','ewallet','dana'],['OVO','ewallet','ovo'],['BSI Cicilan Emas','invest',''],['Gold bar (UBS)','bar','','ubs'],['Gold bar (BSI)','bar','','bsi'],['Stocks','stock',''],['Cash','cash','']];
 const GM={'noreply.livin@bankmandiri.co.id':'livin','noreply@krom.id':'krom','pasporbca@klikbca.com':'bca','bca@bca.co.id':'bcaj'};
 const MER=[[/starbucks|sbux/i,'Starbucks','Food & drink'],[/kopi kenangan/i,'Kopi Kenangan','Food & drink'],[/gofood/i,'GoFood','Food & drink'],[/grab\s*food|grabfood/i,'GrabFood','Food & drink'],[/grab\s*mart/i,'GrabMart','Groceries'],[/\bgrab\b/i,'Grab','Transport'],[/gojek|goride|gocar/i,'Gojek','Transport'],[/tokopedia/i,'Tokopedia','Shopping'],[/spaylater|shopee ?paylater/i,'SPayLater','Shopping'],[/shopee/i,'Shopee','Shopping'],[/\bidm\b|indomaret/i,'Indomaret','Groceries'],[/alfamart|alfamidi/i,'Alfamart','Groceries'],[/\bpln\b|token listrik/i,'PLN','Bills & utilities'],[/telkomsel|indihome|\bxl\b|by\.u/i,'Telkomsel','Bills & utilities'],[/\bkfc\b/i,'KFC','Food & drink'],[/mcdonald|\bmcd\b/i,"McDonald's",'Food & drink'],[/tous les jours/i,'Tous Les Jours','Food & drink'],[/\bbca\b/i,'BCA',null],[/\bkrom\b/i,'Krom',null],[/\blivin\b/i,"Livin'",null]];
 const KWCAT=[
@@ -961,7 +966,7 @@ function balances(){
   return b;
 }
 const owned=a=>a.plan&&a.plan.n>0?a.plan.paid/a.plan.n*a.plan.g:0;
-function worth(){const w={...balances()};for(const a of acc.values()){if(a.plan&&a.plan.n>0&&a.pgram>0)w[a.id]=owned(a)*a.pgram;else if(a.grams>0&&a.pgram>0)w[a.id]=a.grams*a.pgram}return w}
+function worth(){const w={...balances()};for(const a of acc.values()){const xw=extraWorth(a);if(xw!=null){w[a.id]=xw;continue}if(a.plan&&a.plan.n>0&&a.pgram>0)w[a.id]=owned(a)*a.pgram;else if(a.grams>0&&a.pgram>0)w[a.id]=a.grams*a.pgram}return w}
 const monthTx=mk=>live().filter(t=>mkOf(t.ts)===mk);
 const ea=t=>t.eff!=null?t.eff:t.amount;
 const sum=(l,f)=>l.reduce((s,t)=>s+(f(t)?(t.type==='expense'?ea(t):t.amount):0),0);
@@ -974,10 +979,11 @@ function applyReimb(){
 const budTotal=()=>[...bud.values()].reduce((s,b)=>s+(b.limit||0),0);
 
 $('apre').addEventListener('click',async e=>{const b=e.target.closest('[data-pre]');if(!b||!db)return;const p=PRESETS[+b.dataset.pre];b.disabled=true;
+  if(p[1]==='bar'||p[1]==='stock'){b.disabled=false;resetAf();$('afName').value=p[0];$('afKind').value=p[1];togGold();if(p[3])$('afBrand').value=p[3];$('afBox').open=true;setTimeout(()=>{const f=$(p[1]==='bar'?'afBs':'afSi');f.focus();f.scrollIntoView({block:'center',behavior:'smooth'})},60);return}
   try{await docL('accounts','a_'+rid()).set({name:p[0],kind:p[1],opening:0,since:Date.now(),sources:p[2]?[p[2]]:[],at:Date.now()})}catch(err){b.disabled=false}});
 $('afKind').innerHTML=Object.entries(KIND).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
 $('afSrc').innerHTML=BANKSRC.map(s=>'<label><input type="checkbox" value="'+s+'">'+esc(SRC[s])+'</label>').join('');
-const togGold=()=>{const on=$('afKind').value==='invest';$('afGold').hidden=!on;$('afGoldN').hidden=!on;$('afPlan').hidden=!on;$('afCc').hidden=$('afKind').value!=='credit';if($('afKind').value==='credit'&&!$('afCyc').value)$('afCyc').value=15};
+const togGold=()=>{const on=$('afKind').value==='invest';$('afGold').hidden=!on;$('afGoldN').hidden=!on;$('afPlan').hidden=!on;$('afCc').hidden=$('afKind').value!=='credit';{const k=$('afKind').value,x=k==='bar'||k==='stock';$('afBar').hidden=k!=='bar';$('afStock').hidden=k!=='stock';$('afBal').parentElement.hidden=x;$('afSrc').hidden=x;$('afSrc').previousElementSibling.hidden=x}if($('afKind').value==='credit'&&!$('afCyc').value)$('afCyc').value=15};
 $('afKind').addEventListener('change',()=>{togGold();$('afBalL').textContent=$('afKind').value==='credit'?'Amount owed now':'Current balance'});
 function resetAf(){editAcc=null;$('af').reset();togGold();$('afTitle').textContent='Add an account';$('afBox').open=false;$('afCancel').hidden=true;$('afDel').hidden=true;$('afBalL').textContent='Current balance'}
 $('afCancel').onclick=resetAf;
@@ -986,11 +992,11 @@ $('afDel').onclick=async()=>{if(!editAcc||!db)return;if(!delArm){delArm=true;$('
   delArm=false;try{await docL('accounts',editAcc).delete();resetAf()}catch(e){}};
 $('af').addEventListener('submit',async e=>{
   e.preventDefault();if(!db)return;const name=$('afName').value.trim();if(!name){$('afName').focus();return}
-  const kind=$('afKind').value,bal=parseAmt($('afBal').value)*(kind==='credit'?-1:1),sources=[...document.querySelectorAll('#afSrc input:checked')].map(c=>c.value),acctNo=$('afNo').value.replace(/\D/g,'').slice(-4)||null,grams=kind==='invest'?(parseFloat(String($('afG').value).replace(',','.'))||0):0,pgram=kind==='invest'?(parseAmt($('afP').value)||0):0,pg=parseFloat(String($('afPG').value).replace(',','.'))||0,pn=parseInt($('afPN').value)||0,plan=kind==='invest'&&pg>0&&pn>0?{g:pg,n:pn,paid:Math.min(pn,parseInt($('afPP').value)||0),pay:parseAmt($('afPM').value)||0}:null,cr=kind==='credit',cyc=cr?Math.min(28,Math.max(1,parseInt($('afCyc').value)||15)):null,due=cr?(Math.min(31,parseInt($('afDue').value))||null):null,lim=cr?(parseAmt($('afLim').value)||null):null;
+  const kind=$('afKind').value,bal=parseAmt($('afBal').value)*(kind==='credit'?-1:1),sources=[...document.querySelectorAll('#afSrc input:checked')].map(c=>c.value),acctNo=$('afNo').value.replace(/\D/g,'').slice(-4)||null,grams=kind==='invest'?(parseFloat(String($('afG').value).replace(',','.'))||0):0,pgram=kind==='invest'?(parseAmt($('afP').value)||0):0,pg=parseFloat(String($('afPG').value).replace(',','.'))||0,pn=parseInt($('afPN').value)||0,plan=kind==='invest'&&pg>0&&pn>0?{g:pg,n:pn,paid:Math.min(pn,parseInt($('afPP').value)||0),pay:parseAmt($('afPM').value)||0}:null,cr=kind==='credit',cyc=cr?Math.min(28,Math.max(1,parseInt($('afCyc').value)||15)):null,due=cr?(Math.min(31,parseInt($('afDue').value))||null):null,lim=cr?(parseAmt($('afLim').value)||null):null,bar=kind==='bar'?{brand:$('afBrand').value,size:parseFloat(String($('afBs').value).replace(',','.'))||1,n:Math.max(1,parseInt($('afBn').value)||1),cost:parseAmt($('afBc').value)||null}:null,stock=kind==='stock'?{inv:parseAmt($('afSi').value)||0,pl:parseSigned($('afSp').value),upd:Date.now()}:null;
   try{
     if(editAcc){const a=acc.get(editAcc),cur=balances()[editAcc]||0,changed=Math.abs(cur-bal)>0.5;
-      const {id:_x,...rest}=a;await docL('accounts',editAcc).set({...rest,name,kind,sources,acctNo,grams,pgram,plan,cyc,due,lim,pdate:pgram&&pgram!==a.pgram?Date.now():(a.pdate||null),...(changed?{opening:bal,since:Date.now()}:{})})}
-    else await docL('accounts','a_'+rid()).set({name,kind,opening:bal,since:Date.now(),sources,acctNo,grams,pgram,plan,cyc,due,lim,pdate:pgram?Date.now():null,at:Date.now()});
+      const {id:_x,...rest}=a;await docL('accounts',editAcc).set({...rest,name,kind,sources,acctNo,grams,pgram,plan,cyc,due,lim,bar,stock:stock&&a.stock&&a.stock.inv===stock.inv&&a.stock.pl===stock.pl?a.stock:stock,pdate:pgram&&pgram!==a.pgram?Date.now():(a.pdate||null),...(changed&&!bar&&!stock?{opening:bal,since:Date.now()}:{})})}
+    else await docL('accounts','a_'+rid()).set({name,kind,opening:bal,since:Date.now(),sources,acctNo,grams,pgram,plan,cyc,due,lim,bar,stock,pdate:pgram?Date.now():null,at:Date.now()});
     resetAf();
   }catch(err){}
 });
@@ -1017,6 +1023,7 @@ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
 hour:'<path d="M7 3h10M7 21h10M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4"/>',
 swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
 up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+chart:'<path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M14 7h4v4"/>',
 edu:'<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
 family:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.2 1-4 3-4.6"/>',
 house:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
@@ -1026,7 +1033,7 @@ gift:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M
 eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
-const IC={food:['#B8452A','#F2D9CF','#C8573A'],shop:['#946308','#F3E3BC','#D49A2A'],trans:['#2F5F96','#D3E0EF','#3E73B0'],groc:['#4F7A25','#DDE8C8','#6E9A3A'],bills:['#6B4A8A','#E3D8EC','#8661A8'],fun:['#1F7A74','#CBE6E3','#2E9A92'],health:['#A83C62','#F0D3DE','#C9567D'],in:['#1F6B4A','#CFE6D9','#2E8B62'],bank:['#2F5F96','#D3E0EF','#3E73B0'],card:['#B8452A','#F2D9CF','#C8573A'],gold:['#946308','#F3E3BC','#D4A82A'],wallet:['#6B4A8A','#E3D8EC','#8661A8'],q:['#5B655E','#E4DFD3','#8A938C'],
+const IC={chart:['#2F4C96','#D6DEF2','#3E5FB0'],food:['#B8452A','#F2D9CF','#C8573A'],shop:['#946308','#F3E3BC','#D49A2A'],trans:['#2F5F96','#D3E0EF','#3E73B0'],groc:['#4F7A25','#DDE8C8','#6E9A3A'],bills:['#6B4A8A','#E3D8EC','#8661A8'],fun:['#1F7A74','#CBE6E3','#2E9A92'],health:['#A83C62','#F0D3DE','#C9567D'],in:['#1F6B4A','#CFE6D9','#2E8B62'],bank:['#2F5F96','#D3E0EF','#3E73B0'],card:['#B8452A','#F2D9CF','#C8573A'],gold:['#946308','#F3E3BC','#D4A82A'],wallet:['#6B4A8A','#E3D8EC','#8661A8'],q:['#5B655E','#E4DFD3','#8A938C'],
 shield:['#B8452A','#F2D9CF','#C8573A'],plane:['#2F5F96','#D3E0EF','#3E73B0'],target:['#1F7A74','#CBE6E3','#2E9A92'],check:['#1F6B4A','#CFE6D9','#2E8B62'],hour:['#946308','#F3E3BC','#D49A2A'],swap:['#2F5F96','#D3E0EF','#3E73B0'],up:['#B8452A','#F2D9CF','#C8573A'],
 edu:['#2B6F8A','#D2E5EC','#3A86A6'],family:['#A0522D','#F1DCCD','#C0703F'],house:['#6B5A2E','#ECE3C8','#8C7A3E'],fee:['#5B655E','#E4DFD3','#8A938C'],send:['#8E5E33','#EBDDCB','#A8753F'],gift:['#A83C62','#F0D3DE','#C9567D'],cal:['#1F7A74','#CBE6E3','#2E9A92']};
 const CATK={'Food & drink':'food',Groceries:'groc',Transport:'trans',Shopping:'shop','Bills & utilities':'bills',Health:'health',Entertainment:'fun',Education:'edu',Family:'family',Housing:'house',Travel:'plane',Fees:'fee','Sent to others':'send',Other:'q',Uncategorized:'q',
@@ -1330,6 +1337,7 @@ $('goalRoot').addEventListener('input',e=>{if(e.target.id==='gOther'){const v=pa
 // ===== Wallet
 const gfmt=g=>(Math.round(g*100)/100).toString().replace('.',',');
 function cardKind(a){const n=(a.name||'').toLowerCase();
+  if(a.kind==='bar')return 'bar';if(a.kind==='stock')return 'stock';
   if(a.plan||a.kind==='invest'||/bsi|gold|emas/.test(n))return 'gold';
   if(a.kind==='credit'||/credit|kredit|paylater/.test(n)||(a.sources||[]).includes('mcc'))return 'cc';
   if(/livin|mandiri/.test(n)||(a.sources||[]).includes('livin'))return 'livin';if(/bca/.test(n)||(a.sources||[]).includes('bca'))return 'bca';if(/krom/.test(n)||(a.sources||[]).includes('krom'))return 'krom';
@@ -1346,12 +1354,17 @@ const CK={
  gold:{bg:'background-color:#D4A22A;background-image:linear-gradient(135deg,#E3B544 0%,#B98A1E 100%);',fg:K.FG,bal:K.FG,deco:()=>[50,80,110,140].map(r=>'<circle cx="320" cy="30" r="'+r+'" fill="none" stroke="#14382B" stroke-opacity="0.12" stroke-width="1.5"/>').join(''),sub:'Gold'},
  cash:{bg:'background-color:#8E5E33;background-image:linear-gradient(135deg,#A06D3E 0%,#734A26 100%);',fg:K.CR,bal:K.CR,deco:()=>'<path d="M0 60 H360 M0 140 H360" stroke="#F5F1E8" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 5"/><circle cx="300" cy="100" r="60" fill="#F5F1E8" fill-opacity="0.06"/>',net:'Cash',sub:'Cash in hand',nochip:1},
  ew:{bg:'background-color:#1F7A74;background-image:linear-gradient(135deg,#2E9A92 0%,#17605B 100%);',fg:'#FFFFFF',bal:'#FFFFFF',deco:()=>'<circle cx="300" cy="40" r="80" fill="#fff" fill-opacity="0.08"/><circle cx="60" cy="190" r="70" fill="#fff" fill-opacity="0.06"/>',net:'E-wallet',sub:'E-wallet',nochip:1},
+ bar:{bg:'background-color:#D4A22A;background-image:linear-gradient(135deg,#F0CD6A 0%,#C4931F 60%,#A97B12 100%);',fg:K.FG,bal:K.FG,deco:()=>[[230,40],[262,66],[294,92]].map(([x,y])=>'<path d="M'+x+' '+(y+34)+' l14 -34 h44 l14 34 z" fill="#14382B" fill-opacity="0.10"/>').join('')+'<circle cx="40" cy="190" r="90" fill="#fff" fill-opacity="0.08"/>',sub:'Gold bar'},
+ stock:{bg:'background-color:#1B2547;background-image:linear-gradient(135deg,#2A3A6E 0%,#121A33 100%);',fg:'#FFFFFF',bal:'#FFFFFF',deco:()=>'<g stroke="#fff" stroke-opacity="0.07">'+[40,80,120,160].map(y=>'<line x1="0" y1="'+y+'" x2="358" y2="'+y+'"/>').join('')+'</g><polyline points="0,170 40,150 80,158 120,120 160,128 200,96 240,104 280,70 320,78 358,44" fill="none" stroke="#E0A526" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>',sub:'Stocks'},
  def:{bg:'background-color:#14382B;background-image:linear-gradient(135deg,#1F5A43 0%,#0F2B21 100%);',fg:K.CR,bal:K.CR,deco:()=>[60,95,130].map(r=>'<circle cx="320" cy="20" r="'+r+'" fill="none" stroke="#F5F1E8" stroke-opacity="0.08" stroke-width="1.5"/>').join(''),chip:['#D9B66B','#8E6B22'],net:'Account',sub:'Account'}};
-const ORD={livin:0,cc:1,bca:2,krom:3,ew:4,cash:5,def:6,gold:9};
+const ORD={livin:0,cc:1,bca:2,krom:3,ew:4,cash:5,def:6,bar:7,stock:8,gold:9};
 function lastAct(a){let m=0;for(const t of tx.values())if((t.accountId===a.id||t.toAccountId===a.id)&&t.ts>m)m=t.ts;return m}
 function vcard(a,i,v){
   const ck=cardKind(a),c=CK[ck];let sub=c.sub,extra,right,mid;
-  if(ck==='gold'&&a.plan&&a.plan.n>0){const og=owned(a);sub=gfmt(og)+' g owned · '+a.plan.paid+' of '+a.plan.n+' paid';extra=a.plan.pay?'Paid '+sh(a.plan.paid*a.plan.pay)+' · '+sh((a.plan.n-a.plan.paid)*a.plan.pay)+' left':'Installment';right='<span class="inst">INSTALLMENT</span>';
+  if(ck==='bar'&&a.bar){const b=a.bar,p=barPrice(b.brand,b.size);sub=(b.n||1)+' × '+gfmt(b.size)+' g · '+(BRAND[b.brand]||'');extra=p!=null?'Buyback today '+sh(p)+(b.n>1?' each':''):'Waiting for today\'s price';right='<span class="inst">BULLION</span>';
+    mid='<div class="mid" style="align-items:flex-end;gap:6px">'+Array.from({length:Math.min(6,b.n||1)},()=> '<i style="display:block;width:30px;height:18px;border-radius:3px;background:'+c.fg+';opacity:.55;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)"></i>').join('')+'</div>'}
+  else if(ck==='stock'&&a.stock){const st=a.stock,pc=st.inv?st.pl/st.inv*100:0;sub='Money in '+sh(st.inv||0);extra=(st.pl>=0?'+':'−')+sh(Math.abs(st.pl||0)).replace('−','')+' ('+(pc>=0?'+':'−')+Math.abs(pc).toFixed(1).replace('.',',')+'%)'+(st.upd?' · updated '+dmy(st.upd):'');right='<span class="inst">STOCKS</span>';mid='<div class="mid"></div>'}
+  else if(ck==='gold'&&a.plan&&a.plan.n>0){const og=owned(a);sub=gfmt(og)+' g owned · '+a.plan.paid+' of '+a.plan.n+' paid';extra=a.plan.pay?'Paid '+sh(a.plan.paid*a.plan.pay)+' · '+sh((a.plan.n-a.plan.paid)*a.plan.pay)+' left':'Installment';right='<span class="inst">INSTALLMENT</span>';
     const n=Math.min(36,a.plan.n);mid='<div class="gsb">'+Array.from({length:n},(_,k)=>'<i style="background:'+c.fg+';opacity:'+(k<Math.round(a.plan.paid/a.plan.n*n)?1:.22)+'"></i>').join('')+'</div>'}
   else{if(ck==='gold')sub=a.grams>0?gfmt(a.grams)+' g'+(a.pgram?' · '+sh(a.pgram)+' per gram':''):'Tap to add your installment';
     const la=lastAct(a);extra=la?((a.sources||[]).length?'Updated from your email ':'Last activity ')+(dkey(la)===dkey(Date.now())?'today':new Date(la).toLocaleDateString('en-GB',{day:'numeric',month:'short'})):(a.kind==='credit'?'What you owe right now':'No activity yet');
@@ -1363,13 +1376,14 @@ function vcard(a,i,v){
 }
 function renderWealth(){
   const b=worth();let assets=0,debts=0,gold=0,cashSum=0;
-  for(const a of acc.values()){const v=b[a.id]||0;if(v<0)debts+=v;else assets+=v;if(cardKind(a)==='gold')gold+=Math.max(0,v);else cashSum+=v}
-  const mk=mkOf(Date.now()),mm=recapNums(rangeFor('month',0).s,Date.now()+1).net,cashP=assets?Math.round((assets-gold)/assets*100):0;
+  let stocks=0;for(const a of acc.values()){const v=b[a.id]||0,ck=cardKind(a);if(v<0)debts+=v;else assets+=v;if(ck==='gold'||ck==='bar')gold+=Math.max(0,v);else if(ck==='stock')stocks+=Math.max(0,v);else cashSum+=v}
+  const mk=mkOf(Date.now()),mm=recapNums(rangeFor('month',0).s,Date.now()+1).net,cashP=assets?Math.round((assets-gold-stocks)/assets*100):0,goldPc=assets?Math.round(gold/assets*100):0,stP=assets?Math.max(0,100-cashP-goldPc):0;
   const list=[...acc.values()].map(a=>({a,v:b[a.id]||0})).sort((x,y)=>ORD[cardKind(x.a)]-ORD[cardKind(y.a)]||y.v-x.v);
   let h='<div class="cd dk hero" style="margin-top:8px">'+'<div class="sp">'+eb('All together')+(mm&&!HIDE?'<span class="bdg">'+esc((mm>0?'+':'−')+'Rp '+sh(Math.abs(mm)).slice(3).toUpperCase())+'</span>':'')+'</div><span class="big" style="font-size:46px">'+esc(sh(assets+debts))+'</span><span class="hs">'+(acc.size?esc('You own '+sh(assets)+' and owe '+sh(-debts)):'Add your accounts below and I will add them up.')+'</span>'+
-   (assets>0?'<div class="split"><i style="width:'+cashP+'%;background:#9BD3B4"></i>'+(gold>0?'<i style="width:'+(100-cashP)+'%;background:'+K.LIME+'"></i>':'')+'</div><div class="sleg" style="font-size:12px;gap:14px"><span><i style="background:#9BD3B4"></i>Cash '+cashP+'% of what you own</span>'+(gold>0?'<span><i style="background:'+K.LIME+'"></i>Gold '+(100-cashP)+'%</span>':'')+'</div>':'')+'</div>';
+   (assets>0?'<div class="split"><i style="width:'+cashP+'%;background:#9BD3B4"></i>'+(gold>0?'<i style="width:'+goldPc+'%;background:'+K.LIME+'"></i>':'')+(stocks>0?'<i style="width:'+stP+'%;background:#8FA7E8"></i>':'')+'</div><div class="sleg" style="font-size:12px;gap:14px"><span><i style="background:#9BD3B4"></i>Cash '+cashP+'%</span>'+(gold>0?'<span><i style="background:'+K.LIME+'"></i>Gold '+goldPc+'%</span>':'')+(stocks>0?'<span><i style="background:#8FA7E8"></i>Stocks '+stP+'%</span>':'')+'</div>':'')+'</div>';
   if(list.length){h+='<div class="wh"><div>'+eb('Wallet')+'<span class="kv num">'+esc(sh(cashSum))+'</span></div><span>'+list.length+(list.length===1?' account':' accounts')+' · tap one to open</span></div><div class="stack" style="height:'+((list.length-1)*72+200)+'px">'+list.map((x,i)=>vcard(x.a,i,x.v)).join('')+'</div>'}
   else h+='<div class="cd"><p class="empty">'+(loaded?'No accounts yet. Add your first one below.':'Loading…')+'</p></div>';
+  h+=invCard();
   for(const a of acc.values())if(a.plan&&a.plan.n>0){const P=a.plan,og=owned(a),val=a.pgram?og*a.pgram:0,paid=P.paid*(P.pay||0),left=(P.n-P.paid)*(P.pay||0),ctr=P.n*(P.pay||0),diff=val-paid,pp=Math.round(P.paid/P.n*100);
     h+='<div class="cd"><div style="display:flex;align-items:center;gap:12px">'+tile('gold')+'<div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">Gold · '+esc(a.name)+'</b><span class="small mute" style="font-size:12px">'+esc(gfmt(P.g)+' g · '+P.n+' months'+(P.pay?' · '+rp(P.pay)+' a month':''))+'</span></div></div>'+
      '<div class="sp" style="align-items:flex-end;margin-top:8px"><span class="num" style="font-size:32px;color:var(--fg)">'+P.paid+' of '+P.n+' paid</span><span class="bdg" style="font-size:12px">'+pp+'%</span></div><div style="margin-top:6px">'+segbar(Math.min(36,P.n),Math.round(P.paid/P.n*Math.min(36,P.n)),K.FG,K.TRK)+'</div>'+
@@ -1380,7 +1394,7 @@ function renderWealth(){
   for(const a of acc.values())if(cardKind(a)==='cc'&&a.kind==='credit')h+=ccCard(a);
   $('wRoot').innerHTML=h;
   const have=new Set([...acc.values()].flatMap(a=>a.sources||[]));const names=new Set([...acc.values()].map(a=>a.name.toLowerCase()));
-  $('apre').innerHTML=PRESETS.filter(p=>!(p[2]?have.has(p[2]):names.has(p[0].toLowerCase()))).map(p=>'<button type="button" class="chip" data-pre="'+PRESETS.indexOf(p)+'">+ '+esc(p[0])+'</button>').join('');
+  $('apre').innerHTML=PRESETS.filter(p=>p[1]==='bar'||p[1]==='stock'||!(p[2]?have.has(p[2]):names.has(p[0].toLowerCase()))).map(p=>'<button type="button" class="chip" data-pre="'+PRESETS.indexOf(p)+'">+ '+esc(p[0])+'</button>').join('');
 }
 function openAcc(id,focus){const a=acc.get(id);if(!a)return;editAcc=a.id;
   $('afTitle').textContent='Edit '+a.name;$('afName').value=a.name;$('afKind').value=a.kind||'bank';$('afBalL').textContent=a.kind==='credit'?'Amount owed now':'Current balance';
@@ -1388,8 +1402,10 @@ function openAcc(id,focus){const a=acc.get(id);if(!a)return;editAcc=a.id;
   document.querySelectorAll('#afSrc input').forEach(c=>c.checked=(a.sources||[]).includes(c.value));$('afNo').value=a.acctNo||'';$('afG').value=a.grams||'';$('afP').value=a.pgram?Math.round(a.pgram).toLocaleString('id-ID'):'';
   $('afPG').value=a.plan?a.plan.g:'';$('afPN').value=a.plan?a.plan.n:'';$('afPP').value=a.plan?a.plan.paid:'';$('afPM').value=a.plan&&a.plan.pay?Math.round(a.plan.pay).toLocaleString('id-ID'):'';
   $('afCyc').value=a.kind==='credit'?(a.cyc||15):'';$('afDue').value=a.due||'';$('afLim').value=a.lim?Math.round(a.lim).toLocaleString('id-ID'):'';
+  $('afBrand').value=a.bar?a.bar.brand:'ubs';$('afBs').value=a.bar?String(a.bar.size).replace('.',','):'';$('afBn').value=a.bar?(a.bar.n||1):'';$('afBc').value=a.bar&&a.bar.cost?Math.round(a.bar.cost).toLocaleString('id-ID'):'';
+  $('afSi').value=a.stock?Math.round(a.stock.inv||0).toLocaleString('id-ID'):'';$('afSp').value=a.stock?((a.stock.pl<0?'-':'+')+Math.round(Math.abs(a.stock.pl||0)).toLocaleString('id-ID')):'';
   togGold();$('afCancel').hidden=false;$('afDel').hidden=false;$('afBox').open=true;
-  setTimeout(()=>{$('afBox').scrollIntoView({behavior:'smooth',block:'start'});($(focus)||$('afName')).focus()},30)}
+  setTimeout(()=>{$('afBox').scrollIntoView({behavior:'smooth',block:'start'});if(focus==='afBal'&&a.kind==='bar')focus='afBs';if(focus==='afBal'&&a.kind==='stock')focus='afSp';($(focus)||$('afName')).focus()},30)}
 $('wRoot').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(b)openAcc(b.dataset.acc,'afBal');const g=e.target.closest('[data-goldprice]');if(g)openAcc(g.dataset.goldprice,'afP')});
 
 // ===== BSI Gold price check (Claude web search)
@@ -1429,7 +1445,7 @@ $('wRoot').addEventListener('click',async e=>{
   const u=e.target.closest('[data-gpuse]');if(u&&db&&goldS.last){const r=goldS.last;try{await docL('accounts',u.dataset.gpuse).update({pgram:r.buy,pdate:r.date?Date.parse(r.date+'T12:00:00'):Date.now(),psrc:'BSI Gold buyback'})}catch(err){}}
 });
 let hrta=null,hrtaDone=false;
-async function hrtaGold(){try{const r=await fetch('gold.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!(j&&j.buy>5e5&&j.buy<2e7))return;hrta=j;
+async function hrtaGold(){try{const r=await fetch('gold.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&typeof j==='object'){goldP=j;try{renderWealth()}catch(e){}}if(!(j&&j.buy>5e5&&j.buy<2e7))return;hrta=j;
   const pd=j.date?Date.parse(j.date+'T12:00:00'):Date.now();
   for(const a of acc.values()){if(!((a.plan&&a.plan.n>0)||(a.kind==='invest'&&a.grams>0)))continue;if(Math.round(a.pgram||0)!==Math.round(j.buy)&&db){try{await docL('accounts',a.id).update({pgram:j.buy,pdate:pd,psrc:'BSI Gold buyback, HRTA'})}catch(e){}}}
   renderWealth()}catch(e){}}
@@ -1586,7 +1602,7 @@ let pkQ=false;new MutationObserver(()=>{if(pkQ)return;pkQ=true;queueMicrotask(()
 enhanceSelects();
 
 // money boxes: show thousands dots while typing (iPhone number pad has no letters)
-const NOFMT=new Set(['afG','afPG']);
+const NOFMT=new Set(['afG','afPG','afBs','afBn']);
 document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||!el.hasAttribute('data-money')||NOFMT.has(el.id))return;
   const v=el.value;if(!/^[\d.]+$/.test(v))return;const atEnd=el.selectionStart===v.length,digits=v.replace(/[^\d]/g,'');const f=digits?(+digits).toLocaleString('id-ID'):'';
   if(f!==v&&atEnd){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(err){}}},true);
@@ -1678,6 +1694,30 @@ document.addEventListener('click',async e=>{
   if(T.closest('[data-paylog]')){e.preventDefault();const c=payCycle();if(!db||!myId)return;const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');
     try{await docT('tx_m_'+rid()).set({kind:'tx',src:'manual',via:'manual',type:'income',dir:null,amount:planS.salary,merchant:'Salary '+new Date(c.s).toLocaleDateString('en-GB',{month:'short',year:'numeric'}),category:'Salary',accountId:d?d.id:null,toAccountId:null,method:null,ref:null,ts:c.s+9*36e5,tsSrc:'manual',conf:100,status:'confirmed',dupOf:null,dupScore:null,raw:'',note:'Logged from the payday reminder',at:Date.now()})}catch(err){}return}
 });
+
+// ===== Gold bars and stocks
+let goldP=null;
+const BRAND={ubs:'UBS',bsi:'BSI Gold',antam:'Antam',g24:'Galeri 24'};
+function barPrice(brand,size){const t=goldP&&goldP[brand]&&goldP[brand].sizes;if(!t)return null;const k=String(size).replace(',','.');
+  const hit=Object.keys(t).find(x=>Math.abs(parseFloat(x)-parseFloat(k))<1e-9);if(hit&&t[hit].buy>0)return t[hit].buy;
+  const one=Object.keys(t).find(x=>parseFloat(x)===1);return one&&t[one].buy>0?t[one].buy*parseFloat(k):null}
+function extraWorth(a){
+  if(a.kind==='bar'&&a.bar){const p=barPrice(a.bar.brand,a.bar.size);return p!=null?p*(a.bar.n||1):(a.bar.cost||0)}
+  if(a.kind==='stock'&&a.stock)return (a.stock.inv||0)+(a.stock.pl||0);
+  return null}
+function parseSigned(v){v=String(v||'').trim();const neg=/^[-−]/.test(v);const n=parseAmt(v.replace(/^[\s+\-−]+/,''));return neg?-n:n}
+function invCard(){
+  const bars=[...acc.values()].filter(a=>a.kind==='bar'&&a.bar),stocks=[...acc.values()].filter(a=>a.kind==='stock'&&a.stock);
+  if(!bars.length&&!stocks.length)return '';
+  let h='<div class="cd g0">'+eb('Gold bars and stocks');let tot=0,cost=0;
+  bars.forEach((a,i)=>{const b=a.bar,p=barPrice(b.brand,b.size),v=extraWorth(a);tot+=v;if(b.cost)cost+=b.cost;const d=b.cost?v-b.cost:null;
+    h+='<div class="rw'+(i?'':' f')+'" data-acc="'+esc(a.id)+'">'+tile('gold')+'<span class="t"><b>'+esc(a.name)+'</b><span>'+esc((b.n||1)+' × '+gfmt(b.size)+' g '+(BRAND[b.brand]||'')+(p!=null?' · buyback '+sh(p)+(b.n>1?' each':''):' · waiting for today\'s price')+(d!=null?' · '+(d>=0?'+':'−')+sh(Math.abs(d)).replace('−','')+' vs what you paid':''))+'</span></span><b class="a">'+esc(sh(v))+'</b></div>'});
+  stocks.forEach((a,i)=>{const s=a.stock,v=extraWorth(a),pc=s.inv?(s.pl/s.inv*100):0;tot+=v;cost+=s.inv||0;
+    h+='<div class="rw'+(i||bars.length?'':' f')+'" data-acc="'+esc(a.id)+'">'+tile('chart')+'<span class="t"><b>'+esc(a.name)+'</b><span>'+esc('Money in '+sh(s.inv||0)+' · ')+'<b style="color:'+(s.pl>=0?K.PO:K.NG)+';font-weight:600;font-size:12px">'+esc((s.pl>=0?'+':'−')+sh(Math.abs(s.pl||0)).replace('−','')+' ('+(pc>=0?'+':'−')+Math.abs(pc).toFixed(1).replace('.',',')+'%)')+'</b>'+esc(s.upd?' · updated '+dmy(s.upd):'')+'</span></span><b class="a">'+esc(sh(v))+'</b></div>'});
+  const src=goldP&&(goldP.ubs||goldP.bsi)?'Gold prices: buyback from Galeri 24 (UBS, Antam) and HRTA (BSI Gold), updated twice a day.':'Gold bars use what you paid until today\'s prices arrive.';
+  h+='<div class="sp" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)"><b style="font-size:14px">Together</b><b class="num" style="font-size:20px;color:var(--fg)">'+esc(sh(tot))+'</b></div><span class="small mute" style="font-size:12px;line-height:1.45;margin-top:6px">'+esc(src+' Stocks update when you type new numbers; tap a stock to update it.')+'</span></div>';
+  return h;
+}
 
 setQaType('expense');
 
