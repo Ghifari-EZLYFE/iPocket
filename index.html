@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261219104619"</script>
-<script src="standalone.js?v=20261219104619"></script>
+<script>window.__ipBuild="20261219123041"</script>
+<script src="standalone.js?v=20261219123041"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1805,12 +1805,12 @@ async function syncGmail(fromDate){
     else ids=((await mcp.fetchList(q,250))||{}).ids||[];
     const ignored=new Set(gset.ignored||[]),known=new Set([...tx.keys()].filter(k=>k.startsWith('tx_gm_')).map(k=>k.slice(6)));
     const todo=ids.filter(id=>!known.has(id)&&!ignored.has(id));
-    const items=[];
+    const items=[];let errs=0,lastErr='';
     for(let i=0;i<todo.length;i+=20){
       say('Reading email '+Math.min(todo.length,i+20)+' of '+todo.length+'…');
       const r=await mcp.fetchGet(todo.slice(i,i+20));
       for(const m of (r&&r.messages)||[]){
-        if(m.error)continue;
+        if(m.error){errs++;lastErr=m.error;continue}
         if((Date.parse(m.date)||0)<since.getTime())continue;
         const s=senderKey(m.sender);if(!s){ignored.add(m.id);continue}
         const x=fromEmail(s,m.subject||'',m.body||'',m.date,m.id);
@@ -1822,6 +1822,7 @@ async function syncGmail(fromDate){
     let n=0;for(const r of res){try{await saveTx(r);n++}catch(e){}}
     gset={...gset,lastSync:fromDate&&gset.lastSync?gset.lastSync:Date.now(),lastNew:n,ignored:[...ignored].slice(-800)};
     await docL('settings','gmail').set(gset);
+    if(errs&&!n){$('gmProg').textContent='Found '+todo.length+' new emails but could not read '+errs+' of them ('+String(lastErr).slice(0,120)+'). Update the script in your Google Sheet, then try again.';}else
     $('gmProg').textContent=n?n+' new transactions from Gmail'+(res.some(r=>r.status!=='auto')?'; some need a check in your Journal.':'.'):'No new transactions in Gmail.';
   }catch(e){
     $('gmProg').textContent=e&&e.code==='bad_key'?'The secret key does not match your backend. Check it below.':'Sync stopped ('+(e&&e.message||'error')+'). Try again later.';
