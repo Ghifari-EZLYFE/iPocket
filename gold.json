@@ -5,7 +5,7 @@
  "base": 2282000,
  "date": "2026-12-19",
  "time": "11.29",
- "checked": "2026-12-19T09:42:15.189Z",
+ "checked": "2026-12-20T02:45:57.847Z",
  "bsi": {
   "name": "BSI Gold",
   "src": "HRTA Gold",
@@ -87,7 +87,7 @@
   "name": "Galeri 24",
   "src": "Galeri 24 (Pegadaian)",
   "url": "https://galeri24.co.id/harga-emas",
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "sizes": {
    "1": {
     "buy": 2197000,
@@ -139,7 +139,7 @@
   "name": "Antam",
   "src": "Galeri 24 (Pegadaian)",
   "url": "https://galeri24.co.id/harga-emas",
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "sizes": {
    "1": {
     "buy": 2173000,
@@ -183,7 +183,7 @@
   "name": "UBS",
   "src": "Galeri 24 (Pegadaian)",
   "url": "https://galeri24.co.id/harga-emas",
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "sizes": {
    "1": {
     "buy": 2173000,
