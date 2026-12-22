@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261222205934"</script>
-<script src="standalone.js?v=20261222205934"></script>
+<script>window.__ipBuild="20261222210750"</script>
+<script src="standalone.js?v=20261222210750"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -535,7 +535,8 @@ details.cd>summary::after{content:"+";font-size:22px;color:var(--mu)}details.cd[
 .sheet .row button{min-height:44px}
 .sheet.add{background:var(--fg);align-items:stretch}
 .sheet.add>.ash{background:var(--fg);padding:0;max-height:none;height:100%;display:flex;flex-direction:column;border-radius:0;overflow:hidden}
-.ahd{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 14px;gap:10px}
+.ahd{display:flex;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 22px 14px;gap:10px}
+.handle{cursor:pointer;position:relative}.handle::after{content:'';position:absolute;inset:-14px -40px}
 .ahd h2{margin:0;font:600 32px/1.1 "Playfair Display",Georgia,serif;color:var(--cr);letter-spacing:-.01em}.ahd span{font-size:14px;color:var(--mud)}
 .ahd .ibtn{border-color:#3F6A59}
 .abody{flex:1;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -1518,7 +1519,15 @@ $('qaDate').addEventListener('change',qaDtLab);
 function openAdd(t){setQaType(t||'expense');qaDigits='';qaShowAmt();$('qaMer').value='';$('qaDate').value=localInput(Date.now());$('qaWhen').hidden=true;qaDtLab();$('qaMsg').textContent='';$('addSheet').classList.add('on');document.body.style.overflow='hidden'}
 function closeAdd(){$('addSheet').classList.remove('on');document.body.style.overflow=''}
 document.querySelectorAll('[data-fab]').forEach(b=>b.addEventListener('click',()=>openAdd(b.dataset.fab)));
-$('addClose').onclick=closeAdd;$('goImp').addEventListener('click',closeAdd);
+$('addClose').onclick=closeAdd;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('addSheet').classList.contains('on'))closeAdd()});
+{const h=document.querySelector('#qa .handle');h.setAttribute('role','button');h.setAttribute('aria-label','Close');h.addEventListener('click',closeAdd);
+ // swipe down from the top of the sheet to close it
+ const ab=$('qa');let y0=null;ab.addEventListener('touchstart',e=>{y0=(ab.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null},{passive:true});
+ ab.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;ab.style.transform=d>0?'translateY('+Math.min(d,240)+'px)':''},{passive:true});
+ ab.addEventListener('touchend',e=>{if(y0==null)return;const d=(e.changedTouches[0].clientY)-y0;ab.style.transform='';y0=null;if(d>110)closeAdd()});
+ document.querySelector('#addSheet .ahd').addEventListener('touchend',e=>{})}
+$('goImp').addEventListener('click',closeAdd);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('addSheet').classList.contains('on'))closeAdd()});
 $('qa').addEventListener('submit',async e=>{
   e.preventDefault();const amt=parseAmt($('qaAmt').value);

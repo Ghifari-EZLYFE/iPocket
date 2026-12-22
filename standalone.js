@@ -57,10 +57,12 @@
   if(!(cfg&&cfg.url&&cfg.key))document.addEventListener('DOMContentLoaded',setupUI);
 
   // ---------- always run the newest version
-  addEventListener('load',()=>{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  const chkVer=()=>{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.build||!window.__ipBuild||j.build===window.__ipBuild)return;
     const k='ip_reload_'+j.build;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
-    location.replace(location.pathname+'?v='+j.build+location.hash)}).catch(()=>{})});
+    location.replace(location.pathname+'?v='+j.build+location.hash)}).catch(()=>{})};
+  // check on start and every time the app comes back to the front (iPhone keeps home-screen apps alive)
+  addEventListener('load',chkVer);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkVer()});addEventListener('pageshow',e=>{if(e.persisted)chkVer()});
   // ---------- service worker
   if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
