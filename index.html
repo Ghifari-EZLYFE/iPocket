@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261222210750"</script>
-<script src="standalone.js?v=20261222210750"></script>
+<script>window.__ipBuild="20261222211631"</script>
+<script src="standalone.js?v=20261222211631"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1620,7 +1620,12 @@ document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLI
 let planS={};
 function payDate(mi){const y=Math.floor(mi/12),m=mi%12,dim=new Date(y,m+1,0).getDate(),d=new Date(y,m,Math.min(planS.payDay||28,dim));const w=d.getDay();
   if(w===6)d.setDate(d.getDate()-1);else if(w===0)d.setDate(d.getDate()+(planS.sun==='mon'?1:-2));d.setHours(0,0,0,0);return d.getTime()}
-function payCycle(now){now=now||Date.now();const n=new Date(now);let mi=n.getFullYear()*12+n.getMonth();if(payDate(mi)>now)mi--;const s=payDate(mi),e=payDate(mi+1);
+// When the salary actually lands early (or a little late), that day starts the pay cycle.
+const isSalaryTx=t=>t.type==='income'&&!isReimb(t)&&(t.category==='Salary'||/\b(gaji|salary|payroll)\b/i.test(t.merchant||''))&&(!planS.salary||t.amount>=planS.salary*.5);
+function realPay(mi){const d=payDate(mi);let best=null;
+  for(const t of live())if(isSalaryTx(t)&&t.ts>=d-15*864e5&&t.ts<d+6*864e5&&(!best||Math.abs(t.ts-d)<Math.abs(best.ts-d)))best=t;
+  if(!best)return d;const x=new Date(best.ts);x.setHours(0,0,0,0);return x.getTime()}
+function payCycle(now){now=now||Date.now();const n=new Date(now);let mi=n.getFullYear()*12+n.getMonth();if(realPay(mi)>now)mi--;if(realPay(mi+1)<=now)mi++;const s=realPay(mi),e=realPay(mi+1);
   return{s,e,key:String(mi),daysLeft:Math.max(1,Math.ceil((e-new Date(new Date(now).toDateString()).getTime())/864e5)),days:Math.round((e-s)/864e5)}}
 const planOn=()=>planS.salary>0;
 function commitments(cyc){
@@ -1640,8 +1645,8 @@ function commitments(cyc){
     if(best){c.paid=true;c.tx=best;used.add(best.id)}}
   return L;
 }
-function cycleMoney(){
-  const cyc=payCycle(),now=Date.now(),inR2=live().filter(t=>t.ts>=cyc.s-3*864e5&&t.ts<cyc.e);
+function cycleMoney(at){
+  const cyc=payCycle(at),now=at||Date.now(),inR2=live().filter(t=>t.ts>=cyc.s-3*864e5&&t.ts<cyc.e);
   const inc=inR2.filter(t=>t.type==='income'&&!isReimb(t)&&t.ts<=now).reduce((a,t)=>a+t.amount,0);
   const got=inc>=planS.salary*.5,income=got?inc:planS.salary;
   const L=commitments(cyc),fixed=L.reduce((a,c)=>a+c.amount,0),paidExp=L.filter(c=>c.tx&&c.tx.type==='expense'&&c.tx.ts>=cyc.s).reduce((a,c)=>a+ea(c.tx),0);
@@ -1653,9 +1658,9 @@ function cycleMoney(){
 }
 const longDay=ts=>new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/^(\w+) /,'$1, ').replace('Sept','Sep');
 function payHero(){
-  const M=cycleMoney(),used=M.room>0?Math.min(1,M.spent/M.room):1,badge=M.free<0?'OVER':M.safe<=0?'TAKE IT EASY':used>.9?'CAREFUL':'ALL GOOD';
+  const M=cycleMoney(),P=(Date.now()-M.cyc.s<4*864e5)?cycleMoney(M.cyc.s-1):null,used=M.room>0?Math.min(1,M.spent/M.room):1,badge=M.free<0?'OVER':M.safe<=0?'TAKE IT EASY':used>.9?'CAREFUL':'ALL GOOD';
   const sub=M.free<0?'You are '+sh(-M.free)+' past what is free this pay cycle. Payday is '+longDay(M.cyc.e)+'.':'That leaves '+sh(M.free)+' until payday on '+longDay(M.cyc.e)+' ('+M.left+(M.left===1?' day':' days')+')'+(M.today?', after today\'s '+rp(M.today):'')+'.';
-  $('hHero').innerHTML='<div class="sp">'+eb('You can spend today')+'<span class="bdg">'+badge+'</span></div><span class="big">'+esc(rp(M.safe))+'</span><span class="hs">'+esc(sub)+(M.unpaid?' '+esc(sh(M.unpaid)+' in fixed costs is still to go out, and is already set aside.'):'')+'</span><div style="margin-top:6px">'+segbar(24,Math.round(used*24),M.free<0?'#E58F7E':K.LIME,K.SEGOFF)+'</div><div class="st3"><div><span class="lab">Today</span><span class="kv">'+esc(sh(M.today))+'</span></div><div><span class="lab">This pay cycle</span><span class="kv">'+esc(sh(M.spent))+'</span></div><div><span class="lab">Free to spend</span><span class="kv">'+esc(sh(Math.max(0,M.free)))+'</span></div></div>';
+  $('hHero').innerHTML='<div class="sp">'+eb('You can spend today')+'<span class="bdg">'+badge+'</span></div><span class="big">'+esc(rp(M.safe))+'</span><span class="hs">'+esc(sub)+(M.unpaid?' '+esc(sh(M.unpaid)+' in fixed costs is still to go out, and is already set aside.'):'')+'</span>'+(P?'<span class="hs" style="margin-top:4px;color:'+(P.free<0?'#F2B8AA':'#BFE3CF')+'">'+esc('Last pay cycle ('+new Date(P.cyc.s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+new Date(P.cyc.e-864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'): '+(P.free<0?'went '+sh(-P.free)+' over.':'ended with '+sh(P.free)+' left.'))+'</span>':'')+'<div style="margin-top:6px">'+segbar(24,Math.round(used*24),M.free<0?'#E58F7E':K.LIME,K.SEGOFF)+'</div><div class="st3"><div><span class="lab">Today</span><span class="kv">'+esc(sh(M.today))+'</span></div><div><span class="lab">This pay cycle</span><span class="kv">'+esc(sh(M.spent))+'</span></div><div><span class="lab">Free to spend</span><span class="kv">'+esc(sh(Math.max(0,M.free)))+'</span></div></div>';
   // salary nudge
   const n=$('hPay');if(n){const show=!M.got&&Date.now()>=M.cyc.s&&planS.skip!==M.cyc.key;n.hidden=!show;if(show)n.innerHTML='<span>Payday was '+esc(longDay(M.cyc.s))+'. Did your <b>'+esc(sh(planS.salary))+'</b> salary come in?</span><div style="display:flex;gap:6px;flex:none"><button type="button" class="chip" data-payskip style="min-height:38px">Not yet</button><a href="#dashboard" data-paylog>Log it</a></div>'}
 }
