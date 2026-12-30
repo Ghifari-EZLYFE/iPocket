@@ -20,13 +20,16 @@
   function notify(path){if(path)dirty.add(par(path));else dirtyAll=true;if(notifyT)return;notifyT=setTimeout(()=>{notifyT=null;const all=dirtyAll,d=dirty;dirty=new Set();dirtyAll=false;for(const s of subs){if(!all&&!d.has(s.path))continue;try{s.fn(snapFor(s.path))}catch(e){console.error(e)}}},0)}
   let cacheT=null;function persist(){clearTimeout(cacheT);cacheT=setTimeout(()=>save(CACHE_K,{at:Date.now(),docs:[...store].map(([path,data])=>({path,data}))}),400)}
   function apply(o){if(o.op==='delete')store.delete(o.path);else if(o.op==='update')store.set(o.path,Object.assign({},store.get(o.path)||{},o.data));else store.set(o.path,o.data)}
-  function enqueue(o){queue.push(o);save(Q_K,queue);apply(o);persist();notify(o.path);clearTimeout(flushT);flushT=setTimeout(flush,350)}
+  let recent=[];function enqueue(o){recent.push({t:Date.now(),o});queue.push(o);save(Q_K,queue);apply(o);persist();notify(o.path);clearTimeout(flushT);flushT=setTimeout(flush,350)}
+  // One op per path in a batch: the last value wins. (Two writes to the same new row in one batch make the script fail.)
+  function squash(ops){const m=new Map();for(const o of ops){const p=m.get(o.path);m.delete(o.path);
+    m.set(o.path,o.op==='update'&&p&&p.op!=='delete'?{op:p.op,path:o.path,data:Object.assign({},p.data,o.data)}:o.op==='update'&&p?{op:'set',path:o.path,data:o.data}:o)}return[...m.values()]}
   async function flush(){if(flushing||!queue.length||!cfg)return;flushing=true;const batch=queue.slice(0,150);
-    try{await gas('write',{ops:batch});queue=queue.slice(batch.length);save(Q_K,queue);setStatus(queue.length?'Saving…':'')}
+    try{await gas('write',{ops:squash(batch)});queue=queue.slice(batch.length);save(Q_K,queue);setStatus(queue.length?'Saving…':'')}
     catch(e){setStatus('Offline. Changes are kept on this phone and will save when you are back online.');setTimeout(flush,15000)}
     flushing=false;if(queue.length)setTimeout(flush,50)}
   addEventListener('online',flush);
-  async function pull(){try{const r=await gas('all');store.clear();for(const d of r.docs||[])store.set(d.path,d.data);for(const o of queue)apply(o);fromCache=false;persist();notify();setStatus(queue.length?'Saving…':'');flush()}
+  async function pull(){const t0=Date.now()-60000;try{const r=await gas('all');store.clear();for(const d of r.docs||[])store.set(d.path,d.data);for(const x of recent)if(x.t>=t0)apply(x.o);for(const o of queue)apply(o);fromCache=false;persist();notify();setStatus(queue.length?'Saving…':'');flush()}
     catch(e){setStatus(e.code==='bad_key'?'The secret key does not match your backend. Check it in Bring in more.':'Could not reach your Google Sheet. Showing what is saved on this phone.');fromCache=true;notify()}}
   window.__ipPull=pull;
   const db={collection:p=>({onSnapshot:(fn,err)=>{const s={path:p,fn};subs.push(s);setTimeout(()=>{try{fn(snapFor(p))}catch(e){}},0);return()=>{subs=subs.filter(x=>x!==s)}}}),

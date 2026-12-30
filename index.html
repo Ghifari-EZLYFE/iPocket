@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261230083627"</script>
-<script src="standalone.js?v=20261230083627"></script>
+<script>window.__ipBuild="20261230084746"</script>
+<script src="standalone.js?v=20261230084746"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1819,7 +1819,7 @@ function shareSummary(){
   for(const b of bud.values())if(b.limit>0)bm[b.category]=b.limit;
   const s=cStart(cm),e=cStart(cm+1),ps=cStart(cm-1),el=dDiff(s,Date.now());
   const cats=[...new Set([...Object.keys(bm),...Object.keys(by)])].map(c=>({c,s:Math.round(by[c]||0),l:bm[c]||0})).filter(x=>x.s>0||x.l).sort((a,b)=>b.s-a.s);
-  return{v:1,s,e,word:W(),days:dDiff(s,e),left:cLeft(),spent:Math.round(netOut(mt)),limit:Math.round(budTotal()),last:Math.round(netOut(pv)),lastSame:Math.round(netOut(pv.filter(t=>dDiff(ps,t.ts)<=el))),cats,
+  return{v:1,names:shareS.names===true,goalsOn:shareS.goals!==false,s,e,word:W(),days:dDiff(s,e),left:cLeft(),spent:Math.round(netOut(mt)),limit:Math.round(budTotal()),last:Math.round(netOut(pv)),lastSame:Math.round(netOut(pv.filter(t=>dDiff(ps,t.ts)<=el))),cats,
     top:mt.filter(t=>t.type==='expense'&&ea(t)>0).sort((a,b)=>ea(b)-ea(a)).slice(0,3).map(t=>({c:t.category||UNC,a:Math.round(ea(t)),t:day0(t.ts),...(shareS.names===true&&t.merchant&&t.category!=='Sent to others'?{n:t.merchant}:{})})),
     goals:shareS.goals===false?[]:allGoals().map(g=>({n:g.virt?'Gold installment':g.name,p:Math.round(gPct(g))}))}}
 function sharePush(now){if(!window.__standalone||!shareS.k||!loaded||!db||!navigator.onLine)return;clearTimeout(shT);
@@ -1834,18 +1834,22 @@ function renderShare(){const el=$('shareRoot');if(!el)return;if(!window.__standa
    (on?'<div class="row" style="margin-top:12px"><button type="button" class="chip'+(shareS.goals===false?'':' on')+'" data-shgoals style="min-height:38px">'+(shareS.goals===false?'Savings goals hidden':'Savings goals shown')+'</button><button type="button" class="chip'+(shareS.names===true?' on':'')+'" data-shnames style="min-height:38px">'+(shareS.names===true?'Place names shown':'Place names hidden')+'</button></div><button type="button" class="go wide" data-shsend style="margin-top:12px">Send the link</button><div class="row" style="margin-top:8px"><button type="button" data-shsee>See what they see</button><button type="button" data-shoff>'+(shOffAsk?'Tap again to stop':'Stop sharing')+'</button></div><span class="small mute" style="font-size:12px;margin-top:8px">Anyone with this link can open it, so send it only to the person you mean.</span>'
       :'<button type="button" class="go wide" data-shon style="margin-top:12px">Create a viewer link</button>')+
    '<p class="small mute" style="margin:8px 0 0" aria-live="polite">'+esc(shMsg)+'</p></div>'}
-let shOffAsk=false;
+let shOffAsk=false,shRun=0;
+// wait until the sheet really holds the newest summary, then say so
+async function shReady(){const run=++shRun,k=shareS.k,names=shareS.names===true,goals=shareS.goals!==false;let why='';
+  for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,1500));if(run!==shRun||shareS.k!==k)return;if(window.__ipQueue()){why='wait';continue}
+    try{const r=await window.__gas('view',{key:k});const x=r&&r.summary;if(run!==shRun)return;if(x&&(x.names===true)===names&&(x.goalsOn!==false)===goals){shMsg='Ready. Send the link when you like.';renderShare();return}why='wait'}catch(err){why=err.code==='bad_key'?'key':'net'}
+    if(i>12&&why!=='wait')break}
+  if(run!==shRun)return;shMsg=why==='net'?'Could not reach your Google Sheet. Try again when you are online.':why==='key'?'Your Google Sheet did not accept this link. Stop sharing, then create it again.':'Still saving to your Google Sheet. Keep iPocket open for a moment.';renderShare()}
 document.addEventListener('click',async e=>{const T=e.target;if(!T.closest)return;
   if(T.closest('[data-shon]')){const a=new Uint8Array(24);crypto.getRandomValues(a);const k=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');shMsg='Setting up…';shareS={k,goals:true};shSum=null;renderShare();
-    await docL('share','key').set({k,goals:true,at:Date.now()});sharePush(true);
-    for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,700));if(!window.__ipQueue())break}
-    try{let r=null;for(let i=0;i<6;i++){r=await window.__gas('view',{key:k});if(r&&r.summary)break;await new Promise(z=>setTimeout(z,1500))}shMsg=r&&r.summary?'Ready. Send the link when you like.':'Almost there. Try again in a moment.'}catch(err){shMsg=err.code==='bad_key'?'The script in your Google Sheet needs its update before this link works.':'Could not reach your Google Sheet. Try again when you are online.'}renderShare();return}
-  if(T.closest('[data-shgoals]')){const g=shareS.goals===false;shareS={...shareS,goals:g};renderShare();await docL('share','key').set({...shareS,at:Date.now()});sharePush(true);return}
-  if(T.closest('[data-shnames]')){shareS={...shareS,names:shareS.names!==true};renderShare();await docL('share','key').set({...shareS,at:Date.now()});sharePush(true);return}
+    await docL('share','key').set({k,goals:true,at:Date.now()});sharePush(true);shReady();return}
+  if(T.closest('[data-shgoals]')){const g=shareS.goals===false;shareS={...shareS,goals:g};shMsg='Updating the link…';renderShare();await docL('share','key').set({...shareS,at:Date.now()});sharePush(true);shReady();return}
+  if(T.closest('[data-shnames]')){shareS={...shareS,names:shareS.names!==true};shMsg='Updating the link…';renderShare();await docL('share','key').set({...shareS,at:Date.now()});sharePush(true);shReady();return}
   if(T.closest('[data-shsend]')){const url=shareLink();try{if(navigator.share)await navigator.share({title:'iPocket',url});else{await navigator.clipboard.writeText(url);shMsg='Link copied.';renderShare()}}catch(err){if(err&&err.name!=='AbortError'){shMsg='Could not share. Try again.';renderShare()}}return}
   if(T.closest('[data-shsee]')){window.open(shareLink(),'_blank','noopener');return}
   if(T.closest('[data-shoff]')){if(!shOffAsk){shOffAsk=true;renderShare();setTimeout(()=>{if(shOffAsk){shOffAsk=false;renderShare()}},4000);return}
-    shOffAsk=false;clearTimeout(shT);shareS={};shSum=null;shMsg='Stopped. The old link no longer works.';renderShare();await docL('share','key').delete();await docL('share','summary').delete()}
+    shOffAsk=false;shRun++;clearTimeout(shT);shareS={};shSum=null;shMsg='Stopped. The old link no longer works.';renderShare();await docL('share','key').delete();await docL('share','summary').delete()}
 });
 
 setQaType('expense');

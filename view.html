@@ -38,9 +38,12 @@ h1{font:600 36px/1.1 "Playfair Display",Georgia,serif;color:var(--fg);margin:0 6
      (x.goals&&x.goals.length?'<section class="cd"><span class="eb">Saving for</span>'+x.goals.map(g=>'<div class="it"><div class="sp"><b>'+esc(g.n)+'</b><span class="n">'+(+g.p||0)+'%</span></div>'+bar(+g.p||0,'#2E8B62')+'</div>').join('')+'</section>':'')+
      '<p class="ft">Updated '+esc(new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+(old?' · offline, showing the last copy':'')+'<br>View only</p>'}
   let c=null;try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
+  let tries=0;
   async function go(){if(!url||!k){say('This link is incomplete. Ask for it again.');return}
     try{const r=await fetch(url,{method:'POST',body:JSON.stringify({key:k,action:'view'}),redirect:'follow'}),j=await r.json();
+      if(j.error==='bad_key'&&!c&&tries++<3){say('Getting the summary ready…');setTimeout(go,3000);return}
       if(j.error==='bad_key'){try{localStorage.removeItem(CK)}catch(e){}c=null;say('This link is no longer active.');return}
+      if(!j.summary&&tries++<4){if(!c)say('Getting the summary ready…');setTimeout(go,3000);return}
       if(!j.summary){say('Nothing to show yet. Check back a little later.');return}
       c=j.summary;try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}draw(c)}
     catch(e){if(c)draw(c,true);else say('Could not load. Check your connection and try again.')}}
