@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261230075746"</script>
-<script src="standalone.js?v=20261230075746"></script>
+<script>window.__ipBuild="20261230081318"</script>
+<script src="standalone.js?v=20261230081318"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1010,8 +1010,8 @@ $('af').addEventListener('submit',async e=>{
   const kind=$('afKind').value,bal=parseAmt($('afBal').value)*(kind==='credit'?-1:1),sources=[...document.querySelectorAll('#afSrc input:checked')].map(c=>c.value),acctNo=$('afNo').value.replace(/\D/g,'').slice(-4)||null,grams=kind==='invest'?(parseFloat(String($('afG').value).replace(',','.'))||0):0,pgram=kind==='invest'?(parseAmt($('afP').value)||0):0,pg=parseFloat(String($('afPG').value).replace(',','.'))||0,pn=parseInt($('afPN').value)||0,plan=kind==='invest'&&pg>0&&pn>0?{g:pg,n:pn,paid:Math.min(pn,parseInt($('afPP').value)||0),pay:parseAmt($('afPM').value)||0}:null,cr=kind==='credit',cyc=cr?Math.min(28,Math.max(1,parseInt($('afCyc').value)||15)):null,due=cr?(Math.min(31,parseInt($('afDue').value))||null):null,lim=cr?(parseAmt($('afLim').value)||null):null,bar=kind==='bar'?{brand:$('afBrand').value,size:parseFloat(String($('afBs').value).replace(',','.'))||1,n:Math.max(1,parseInt($('afBn').value)||1),cost:parseAmt($('afBc').value)||null}:null,stock=kind==='stock'?{inv:parseAmt($('afSi').value)||0,pl:parseSigned($('afSp').value),upd:Date.now()}:null;
   try{
     if(editAcc){const a=acc.get(editAcc),cur=balances()[editAcc]||0,changed=Math.abs(cur-bal)>0.5;
-      const {id:_x,...rest}=a;await docL('accounts',editAcc).set({...rest,name,kind,sources,acctNo,grams,pgram,plan,cyc,due,lim,bar,stock:stock&&a.stock&&a.stock.inv===stock.inv&&a.stock.pl===stock.pl?a.stock:stock,pdate:pgram&&pgram!==a.pgram?Date.now():(a.pdate||null),...(changed&&!bar&&!stock?{opening:bal,since:Date.now()}:{})})}
-    else await docL('accounts','a_'+rid()).set({name,kind,opening:bal,since:Date.now(),sources,acctNo,grams,pgram,plan,cyc,due,lim,bar,stock,pdate:pgram?Date.now():null,at:Date.now()});
+      const {id:_x,_p0,_last,...rest}=a;if(plan){if(_p0&&a.plan&&a.plan.paid===plan.paid){plan.paid=_p0.paid;plan.pAt=_p0.pAt||a.at||Date.now()}else plan.pAt=Date.now()}await docL('accounts',editAcc).set({...rest,name,kind,sources,acctNo,grams,pgram,plan,cyc,due,lim,bar,stock:stock&&a.stock&&a.stock.inv===stock.inv&&a.stock.pl===stock.pl?a.stock:stock,pdate:pgram&&pgram!==a.pgram?Date.now():(a.pdate||null),...(changed&&!bar&&!stock?{opening:bal,since:Date.now()}:{})})}
+    else if(plan&&(plan.pAt=Date.now()),1)await docL('accounts','a_'+rid()).set({name,kind,opening:bal,since:Date.now(),sources,acctNo,grams,pgram,plan,cyc,due,lim,bar,stock,pdate:pgram?Date.now():null,at:Date.now()});
     resetAf();
   }catch(err){}
 });
@@ -1404,6 +1404,7 @@ function renderWealth(){
   for(const a of acc.values())if(a.plan&&a.plan.n>0){const P=a.plan,og=owned(a),val=a.pgram?og*a.pgram:0,paid=P.paid*(P.pay||0),left=(P.n-P.paid)*(P.pay||0),ctr=P.n*(P.pay||0),diff=val-paid,pp=Math.round(P.paid/P.n*100);
     h+='<div class="cd"><div style="display:flex;align-items:center;gap:12px">'+tile('gold')+'<div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">Gold · '+esc(a.name)+'</b><span class="small mute" style="font-size:12px">'+esc(gfmt(P.g)+' g · '+P.n+' months'+(P.pay?' · '+rp(P.pay)+' a month':''))+'</span></div></div>'+
      '<div class="sp" style="align-items:flex-end;margin-top:8px"><span class="num" style="font-size:32px;color:var(--fg)">'+P.paid+' of '+P.n+' paid</span><span class="bdg" style="font-size:12px">'+pp+'%</span></div><div style="margin-top:6px">'+segbar(Math.min(36,P.n),Math.round(P.paid/P.n*Math.min(36,P.n)),K.FG,K.TRK)+'</div>'+
+     (a._last?'<span class="small mute" style="font-size:12px;margin-top:4px">'+esc('Payment '+P.paid+' on '+dmy(a._last)+', counted from your transfer')+'</span>':'')+
      '<div class="own"><div>'+'<span class="eb" style="color:var(--tanl)">You own so far</span><span class="num" style="font-size:34px;line-height:1">'+esc(gfmt(og))+' g</span><span style="font-size:12px;color:var(--mud)">'+P.paid+'/'+P.n+' of '+esc(gfmt(P.g))+' g</span></div><div class="r"><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mud)">Worth today</span><span class="num" style="font-size:22px;color:var(--lime)">'+(a.pgram?esc(sh(val)):'Add price')+'</span></div></div>'+
      (P.pay?'<div class="gold3"><div><span>Paid</span><b>'+esc(sh(paid))+'</b><span>'+P.paid+' payments</span></div><div><span>Left</span><b>'+esc(sh(left))+'</b><span>'+(P.n-P.paid)+' payments</span></div><div><span>Contract</span><b>'+esc(sh(ctr))+'</b><span>'+esc(sh(ctr/P.g))+' / g</span></div></div>':'')+
      (a.pgram?'<div class="sold"><div class="sp" style="align-items:baseline"><b style="font-size:13px">If you sold today</b><b class="num" style="font-size:18px">≈ '+esc(sh(val))+'</b></div><span>'+esc(gfmt(og)+' g × '+rp(a.pgram)+' per gram'+(a.pdate?' ('+(a.psrc||'price')+', '+new Date(a.pdate).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+')':'')+'.')+(P.pay?' You have paid '+esc(sh(paid))+', so that is <b style="color:'+(diff<0?K.NG:K.PO)+'">'+esc(sh(Math.abs(diff)))+' '+(diff<0?'below':'above')+'</b> what you put in.':'')+'</span><span>Your total counts only the grams you own so far. The '+esc(sh(left))+' still to pay is a future commitment, not counted as debt.</span></div>':'')+
@@ -1777,6 +1778,15 @@ function triCard(){
    l.slice(0,3).map(([m,o],i)=>'<div class="rw'+(i?'':' f')+'" style="cursor:default"><span class="t"><b>'+esc(m)+'</b><span>'+o.n+'× · '+esc(sh(o.v))+'</span></span><select class="chip" data-tri="'+esc(m)+'" aria-label="Category for '+esc(m)+'"><option value="">Choose</option>'+CAT_E.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></div>').join('')+'</div>'}
 document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-tri]');if(!s||!s.value||!db)return;const m=s.dataset.tri;try{await docL('rules','r_'+key(m.toLowerCase())).set({merchant:m,category:s.value})}catch(err){}});
 
+// Gold installment: the count you typed is the base; every matching transfer after that adds one payment
+function planPays(a,b){const near=t=>t.status!=='merged'&&(t.type==='expense'||(t.type==='transfer'&&t.dir!=='in'))&&Math.abs(t.amount-b.pay)<=b.pay*.03;
+  const all=[...tx.values()].filter(t=>near(t)&&(t.toAccountId===a.id||t.type==='transfer')).sort((x,z)=>x.ts-z.ts),cnt={};for(const t of all)if(t.toNo)cnt[t.toNo]=(cnt[t.toNo]||0)+1;
+  const no=(Object.entries(cnt).sort((x,z)=>z[1]-x[1])[0]||[])[0],out=[];
+  for(const t of all)if(t.toAccountId===a.id||(no?t.toNo===no:true)){const l=out[out.length-1];if(!l||t.ts-l.ts>15*864e5)out.push(t)}
+  return out}
+function planCount(){for(const a of acc.values()){const b=a._p0||a.plan;if(!b||!(b.n>0)||!(b.pay>0))continue;a._p0=b;
+  const L=planPays(a,b),nw=L.filter(t=>t.ts>(b.pAt||a.at||Infinity));a.plan={...b,paid:Math.min(b.n,b.paid+nw.length)};a._last=nw.length?nw[nw.length-1].ts:null}}
+
 // ===== Gold bars and stocks
 let goldP=null;
 const BRAND={ubs:'UBS',bsi:'BSI Gold',antam:'Antam',g24:'Galeri 24'};
@@ -1934,7 +1944,7 @@ function show(){
 addEventListener('hashchange',show);show();
 
 function renderAll(){
-  mapAcc();applyReimb();cycTick();for(const f of [renderHome,renderTrends,renderLedger,renderBudget,renderPay,renderWealth,renderGoals,renderGoal]){try{f()}catch(e){console.error(f.name,e)}}
+  mapAcc();planCount();applyReimb();cycTick();for(const f of [renderHome,renderTrends,renderLedger,renderBudget,renderPay,renderWealth,renderGoals,renderGoal]){try{f()}catch(e){console.error(f.name,e)}}
   for(const id of ['qaAcc','qaTo']){const s=$(id);if(document.activeElement!==s){const v=s.value;s.innerHTML=accOpts(v,id==='qaTo'?'Not my account':'No account');s.value=v}}
   if(!$('qaAcc').value&&!$('addSheet').classList.contains('on')){const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');if(d)$('qaAcc').value=d.id}
   if(batch.length&&!document.querySelector('#batch :focus')){batch=classify(batch.map(r=>r.skip?r:{...r}));renderBatch()}
