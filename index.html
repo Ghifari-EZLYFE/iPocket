@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261222211631"</script>
-<script src="standalone.js?v=20261222211631"></script>
+<script>window.__ipBuild="20261230075746"</script>
+<script src="standalone.js?v=20261230075746"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -87,6 +87,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <a href="#import" class="lnk" style="display:inline-flex;align-items:center;margin:4px 22px 0;font-size:12px">Bring in older emails or paste notes</a>
 <div class="cd dk hero" id="hHero"></div>
 <div class="nudge" id="hPay" hidden></div>
+<div class="nudge dbl" id="hDbl" hidden></div>
 <div class="nudge" id="hReviewBox" hidden><span><b id="hReview">0 things</b> need a quick look</span><a href="#transactions" id="goReview">Take a look</a></div>
 <div class="cd onb" id="onb" hidden><span class="eb">Let's get you set up</span>
 <ol><li>Add your bank accounts and e-wallets in <a href="#wealth">Wallet</a>. One tap per bank.</li>
@@ -96,6 +97,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div class="sg perSeg" style="margin-top:12px"><button type="button" data-p="day">Day</button><button type="button" data-p="week">Week</button><button type="button" data-p="month" class="on">Month</button><button type="button" data-p="year">Year</button><button type="button" data-p="all">All</button></div>
 <div class="rh"><h2 id="hLab">Your month</h2><div class="nav" id="rNav"><button type="button" class="rPrev" aria-label="Previous period"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14382B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="rLab"></b><button type="button" class="rNext" aria-label="Next period"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14382B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
 <div class="kpis" id="hKpi"></div>
+<div id="hFlow"></div>
 <a href="#insights" class="inl" id="hIns" hidden></a>
 <div class="cd g0"><div class="sp"><span class="eb">Saving for</span><a href="#budget" class="sa" data-plgoals>See all</a></div><div id="hGoals"></div></div>
 <div class="cd g0"><div class="sp"><span class="eb">Recently</span><a href="#transactions" class="sa">See all</a></div><div id="hRecent"><p class="empty">Loading…</p></div></div>
@@ -128,7 +130,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div class="monav"><div class="nav"><button type="button" class="mprev" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14382B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="mlab"></b><button type="button" class="mnext" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14382B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
 <div id="payRoot"></div>
 <div id="bRoot"></div>
-<div class="cd"><span class="eb">Add a limit</span><span class="small mute">Limits repeat every month. Tap a category above to change or remove its limit.</span>
+<div class="cd"><span class="eb">Add a limit</span><span class="small mute" id="bNote">Limits repeat every month. Tap a category above to change or remove its limit.</span>
 <div class="two" style="margin-top:6px"><select id="bCat" aria-label="Category"></select><input id="bAmt" inputmode="text" autocomplete="off" data-money placeholder="e.g. 2 jt" aria-label="Limit per month"></div>
 <button type="button" class="go wide" id="bAdd">Add limit</button></div>
 </div>
@@ -360,7 +362,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin:12px 0
 .pt{padding:26px 22px 8px;display:flex;flex-direction:column;gap:6px;position:relative}
 .pt h1{margin:0;font-size:38px;line-height:1.1;letter-spacing:-.01em;color:var(--fg)}
 .pt .sub{font:italic 14px "Playfair Display",Georgia,serif;color:var(--mu)}
-.pt .acts{position:absolute;top:30px;right:16px;display:flex;gap:8px}
+.pt .acts{position:absolute;top:26px;right:16px;display:flex;gap:8px}
 .hi{padding:26px 16px 8px 22px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hi h1{margin:0;font:600 32px/1.15 "Playfair Display",Georgia,serif;letter-spacing:-.01em;color:var(--fg)}
 .hi p{margin:4px 0 0;font-size:14px;color:var(--mu)}
@@ -597,8 +599,13 @@ details summary{min-height:44px;padding:12px 0}
 .pko:hover{background:#ECE6D9}.pko.on:hover{background:var(--fg)}
 @media (prefers-reduced-motion:no-preference){.sheet.on>div{animation:pkup .22s ease-out}@keyframes pkup{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}}
 
-#hPay{flex-wrap:wrap}#hPay>span{flex:1 1 180px}
+#hPay,.nudge.dbl{flex-wrap:wrap}#hPay>span,.nudge.dbl>span{flex:1 1 180px}
 #payRoot .rw .chip:disabled{opacity:1}
+
+.nudge.dbl .btns{display:flex;gap:6px;flex-wrap:wrap}
+.tri .pkw{flex:none;max-width:46%}
+.flw{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:10px 0 4px}.flw i{display:block;min-width:3px}
+.calg button span{white-space:nowrap;letter-spacing:-.01em}
 
 </style>
 <script>
@@ -630,6 +637,10 @@ const KWCAT=[
 [/(airin|klinik|satu dental|dental|optima med|apotek)/i,'Health'],
 [/(total buah|toko sayur|buah|ranch market|familymart|toko kelontong|toko aki|lilim bunga|algo|alfamidi|midi\b|circle ?k|oleh.?oleh|kelontong)/i,'Groceries'],
 [/(laundry|kucek)/i,'Housing'],
+[/(massage|\bspa\b|holistic|refleksi|pijat|physio)/i,'Health'],
+[/(grooming|shampoo lounge|barber|salon)/i,'Shopping'],
+[/(ticketing|speedboat|kolam renang|museum|taman|wisata|rumah atsiri)/i,'Entertainment'],
+[/(\bubi\b|smbal|jajan|siomay|batagor|cimol|es doger|es kelapa|\bjus\b|superjus|gelato|donut|solaria|subway|bakmi|biji ?kopling|roastery|espresso|kopitiam|restaurant|barkop|\bsop\b|sourdough|fresh batch|pempek|dimsum|rawon|pecel|gudeg|nasgor|angkringan|catering|bistro)/i,'Food & drink'],
 [/(telkomsel|mytelkomsel)/i,'Bills & utilities'],
 [/(redbus|access by kai|ready room|reddoorz|airbnb|agoda|traveloka)/i,'Travel'],
 [/(spbu|pertamina|hexa mitra)/i,'Transport'],
@@ -671,10 +682,9 @@ Kamu menerima Rp150.000 dari ANDI PRATAMA via DANA.
 Kode OTP Anda 482910. JANGAN berikan kode ini kepada siapa pun.`;
 
 let tx=new Map(),acc=new Map(),bud=new Map(),goals=new Map(),rules=new Map(),gset={},db=null,mcp=null,myId=null,loaded=false,syncing=false;
-let viewMK=mkOf(Date.now()),batch=[],editId=null,editAcc=null,filt='all',lv='list',calDay=null;
+let viewMK=calMk(Date.now()),batch=[],editId=null,editAcc=null,filt='all',lv='list',calDay=null;
 
-function mkOf(ts){const d=new Date(ts);return d.getFullYear()*12+d.getMonth()}
-const mkLabel=mk=>new Date(Math.floor(mk/12),mk%12,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+function calMk(ts){const d=new Date(ts);return d.getFullYear()*12+d.getMonth()}
 const mkShort=mk=>new Date(Math.floor(mk/12),mk%12,1).toLocaleDateString('en-GB',{month:'short'}).slice(0,3);
 let HIDE=false;try{HIDE=localStorage.getItem('mm_hide')==='1'}catch(e){}
 const rp=n=>HIDE?'Rp ••••••':(n<0?'−':'')+'Rp '+Math.round(Math.abs(n)).toLocaleString('id-ID');
@@ -933,12 +943,16 @@ function range(){
     s=D(Y+off,0,1);e=D(Y+off+1,0,1);ps=D(Y+off-1,0,1);
     for(let i=0;i<12;i++)b.push({l:new Date(Y+off,i,1).toLocaleDateString('en-GB',{month:'narrow'}),s:D(Y+off,i,1),e:D(Y+off,i+1,1)});
     label=String(Y+off);unit='year';prevName=String(Y+off-1);prevShort=String(Y+off-1);
+  }else if(planOn()){
+    const mk=mkOf(Date.now())+off;s=cStart(mk);e=cStart(mk+1);ps=cStart(mk-1);const n0=dDiff(s,e);
+    for(let i=0;i<n0;i++){const a=new Date(s);a.setDate(a.getDate()+i);const z=new Date(a);z.setDate(z.getDate()+1);b.push({l:i%7===0?String(a.getDate()):'',s:+a,e:+z})}
+    label=mkLabel(mk);unit='month';prevName='your last pay cycle';prevShort='last pay cycle';
   }else{
     s=D(Y,M+off,1);e=D(Y,M+off+1,1);ps=D(Y,M+off-1,1);const md=new Date(e-1).getDate(),s0=new Date(s);
     for(let i=1;i<=md;i++)b.push({l:(i===1||i%7===1)?String(i):'',s:D(s0.getFullYear(),s0.getMonth(),i),e:D(s0.getFullYear(),s0.getMonth(),i+1)});
     label=s0.toLocaleDateString('en-GB',{month:'long',year:'numeric'});unit='month';prevName=new Date(ps).toLocaleDateString('en-GB',{month:'long'});prevShort=new Date(ps).toLocaleDateString('en-GB',{month:'short'});
   }
-  const now=Date.now(),cur=now>=s&&now<e,pe=per==='all'?0:cur?ps+(now-s):s;
+  const now=Date.now(),cur=now>=s&&now<e,pe=per==='all'?0:cur?Math.min(s,ps+(now-s)):s;
   return{s,e:cur?now+1:e,ps,pe,b,label,unit,prevName,prevShort,cur};
 }
 const cmp=R=>R.cur?(per==='day'?'the same time yesterday':per==='week'?'the same point last week':'the same point in '+R.prevName):R.prevName;
@@ -1035,7 +1049,7 @@ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12"
 eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const IC={chart:['#2F4C96','#D6DEF2','#3E5FB0'],food:['#B8452A','#F2D9CF','#C8573A'],shop:['#946308','#F3E3BC','#D49A2A'],trans:['#2F5F96','#D3E0EF','#3E73B0'],groc:['#4F7A25','#DDE8C8','#6E9A3A'],bills:['#6B4A8A','#E3D8EC','#8661A8'],fun:['#1F7A74','#CBE6E3','#2E9A92'],health:['#A83C62','#F0D3DE','#C9567D'],in:['#1F6B4A','#CFE6D9','#2E8B62'],bank:['#2F5F96','#D3E0EF','#3E73B0'],card:['#B8452A','#F2D9CF','#C8573A'],gold:['#946308','#F3E3BC','#D4A82A'],wallet:['#6B4A8A','#E3D8EC','#8661A8'],q:['#5B655E','#E4DFD3','#8A938C'],
-shield:['#B8452A','#F2D9CF','#C8573A'],plane:['#2F5F96','#D3E0EF','#3E73B0'],target:['#1F7A74','#CBE6E3','#2E9A92'],check:['#1F6B4A','#CFE6D9','#2E8B62'],hour:['#946308','#F3E3BC','#D49A2A'],swap:['#2F5F96','#D3E0EF','#3E73B0'],up:['#B8452A','#F2D9CF','#C8573A'],
+shield:['#B8452A','#F2D9CF','#C8573A'],plane:['#4A4B9A','#DAD9EE','#6365BE'],target:['#1F7A74','#CBE6E3','#2E9A92'],check:['#1F6B4A','#CFE6D9','#2E8B62'],hour:['#946308','#F3E3BC','#D49A2A'],swap:['#2F5F96','#D3E0EF','#3E73B0'],up:['#B8452A','#F2D9CF','#C8573A'],
 edu:['#2B6F8A','#D2E5EC','#3A86A6'],family:['#A0522D','#F1DCCD','#C0703F'],house:['#6B5A2E','#ECE3C8','#8C7A3E'],fee:['#5B655E','#E4DFD3','#8A938C'],send:['#8E5E33','#EBDDCB','#A8753F'],gift:['#A83C62','#F0D3DE','#C9567D'],cal:['#1F7A74','#CBE6E3','#2E9A92']};
 const CATK={'Food & drink':'food',Groceries:'groc',Transport:'trans',Shopping:'shop','Bills & utilities':'bills',Health:'health',Entertainment:'fun',Education:'edu',Family:'family',Housing:'house',Travel:'plane',Fees:'fee','Sent to others':'send',Other:'q',Uncategorized:'q',
 Salary:'in',Reimbursement:'in','From others':'wallet',Interest:'bank',Refund:'in',Gift:'gift','Other income':'in',Transfer:'swap','Top-up':'wallet'};
@@ -1082,7 +1096,7 @@ function allGoals(){
 const gPct=g=>g.target?Math.min(100,g.saved/g.target*100):0;
 function gNeed(g){if(g.virt)return {need:g.left?sh(g.pay)+' a month':'All paid',tag:g.left?g.left+' left':'Done'};
   const rest=Math.max(0,g.target-g.saved);if(!rest)return {need:'You made it',tag:'Done'};
-  if(g.date&&/^\d{4}-\d{2}$/.test(g.date)){const mk=+g.date.slice(0,4)*12+(+g.date.slice(5)-1),ml=Math.max(1,mk-mkOf(Date.now())+1),days=Math.max(0,Math.round((new Date(+g.date.slice(0,4),+g.date.slice(5),0)-Date.now())/864e5));return {need:sh(rest/ml)+' a month',tag:days+'d',ml,mk}}
+  if(g.date&&/^\d{4}-\d{2}$/.test(g.date)){const mk=+g.date.slice(0,4)*12+(+g.date.slice(5)-1),ml=Math.max(1,mk-calMk(Date.now())+1),days=Math.max(0,Math.round((new Date(+g.date.slice(0,4),+g.date.slice(5),0)-Date.now())/864e5));return {need:sh(rest/ml)+' a month',tag:days+'d',ml,mk}}
   return {need:sh(rest)+' to go',tag:'No date'}}
 
 // ===== Today
@@ -1094,18 +1108,18 @@ function renderHome(){
   const now=Date.now(),mk=mkOf(now),mt=monthTx(mk);
   const spent=sum(mt,t=>t.type==='expense'),today=sum(mt,t=>t.type==='expense'&&dkey(t.ts)===dkey(now));
   const reimbM=Math.min(spent,sum(mt,t=>isReimb(t)&&!linkedOk(t))),net0=spent-reimbM;
-  const tot=budTotal(),d=new Date(now),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=dim-d.getDate()+1;
+  const tot=budTotal(),d=new Date(now),left=cLeft();
   const nw=Object.values(worth()).reduce((s,v)=>s+v,0);
   let big='–',sub='<a href="#budget" data-plmonth>Set a monthly limit</a> and I will tell you what you can spend each day.',badge='',on=0;
   if(tot>0){const rem=tot-net0,safe=Math.max(0,Math.max(0,(rem+today)/left)-today);on=Math.round(Math.min(1,net0/tot)*24);big=rp(safe);
-    sub=rem<0?esc('You are '+sh(-rem)+' over this month\'s limit. Today is a good day to sit tight.'):esc('That leaves '+sh(rem)+' for the next '+left+' days'+(today?', after today\'s '+rp(today):'')+'.');
+    sub=rem<0?esc('You are '+sh(-rem)+' over this '+W()+'\'s limit. Today is a good day to sit tight.'):esc('That leaves '+sh(rem)+' for the next '+left+' days'+(today?', after today\'s '+rp(today):'')+'.');
     badge=rem<0?'OVER':safe<=0?'TAKE IT EASY':net0/tot>.9?'CAREFUL':'ALL GOOD'}
-  $('hHero').innerHTML='<div class="sp">'+eb('You can spend today')+(badge?'<span class="bdg">'+badge+'</span>':'')+'</div><span class="big">'+esc(big)+'</span><span class="hs">'+sub+'</span><div style="margin-top:6px">'+segbar(24,on,K.LIME,K.SEGOFF)+'</div><div class="st3"><div><span class="lab">Today</span><span class="kv">'+esc(sh(today))+'</span></div><div><span class="lab">This month</span><span class="kv">'+esc(sh(net0))+'</span></div><div><span class="lab">In total</span><span class="kv">'+esc(sh(nw))+'</span></div></div>';
+  $('hHero').innerHTML='<div class="sp">'+eb('You can spend today')+(badge?'<span class="bdg">'+badge+'</span>':'')+'</div><span class="big">'+esc(big)+'</span><span class="hs">'+sub+'</span><div style="margin-top:6px">'+segbar(24,on,K.LIME,K.SEGOFF)+'</div><div class="st3"><div><span class="lab">Today</span><span class="kv">'+esc(sh(today))+'</span></div><div><span class="lab">This '+W()+'</span><span class="kv">'+esc(sh(net0))+'</span></div><div><span class="lab">In total</span><span class="kv">'+esc(sh(nw))+'</span></div></div>';
   if(planOn())payHero();else $('hPay').hidden=true;
   const rv=live().filter(t=>t.status==='review').length;$('hReview').textContent=rv+(rv===1?' thing':' things');$('hReviewBox').hidden=!rv;
   $('onb').hidden=!loaded||acc.size>0;
   // insight link
-  {const m=monthPace(),el=$('hIns');if(m.p===null||!m.A.out){el.hidden=true}else{el.hidden=false;el.innerHTML=bolt()+'<span>'+(m.p<0?'Nice! You have spent <b>'+Math.abs(m.p)+'% less</b> than this time last month.':m.p>0?'Heads up: you have spent <b>'+m.p+'% more</b> than this time last month.':'You are spending about the same as this time last month.')+'</span><span>See why</span>'}}
+  {const m=monthPace(),el=$('hIns');if(m.p===null||!m.A.out){el.hidden=true}else{el.hidden=false;el.innerHTML=bolt()+'<span>'+(m.p<0?'Nice! You have spent <b>'+Math.abs(m.p)+'% less</b> than this time last '+W()+'.':m.p>0?'Heads up: you have spent <b>'+m.p+'% more</b> than this time last '+W()+'.':'You are spending about the same as this time last '+W()+'.')+'</span><span>See why</span>'}}
   // goals
   const gl=allGoals().filter(g=>gPct(g)<100).slice(0,3);
   $('hGoals').innerHTML=gl.length?gl.map(g=>{const k=goalK(g),p=gPct(g);return '<a class="gm" href="'+(g.virt?'#wealth':'#goal-'+encodeURIComponent(g.id))+'" style="text-decoration:none">'+tile(k,36)+'<div><div class="sp"><b style="font-weight:600">'+esc(g.name)+'</b><span>'+Math.round(p)+'%</span></div>'+pill(p,IC[k][2],6)+'</div></a>'}).join(''):'<p class="empty" style="border-top:1px solid var(--ln);padding-top:12px">Nothing yet. <a href="#budget" data-plgoals>Start saving for something</a>.</p>';
@@ -1116,7 +1130,7 @@ function renderHome(){
 function renderRecap(){
   const R=range(),A=recapNums(R.s,R.e),all=per==='all',P=all?null:recapNums(R.ps,R.pe),lab=all?'':R.prevShort;
   document.querySelectorAll('.rLab').forEach(e=>e.textContent=R.label);document.querySelectorAll('.rNext').forEach(e=>e.disabled=off>=0);
-  $('rNav').hidden=all;$('hLab').textContent={day:'Your day',week:'Your week',month:'Your month',year:'Your year',all:'All of it'}[per];
+  $('rNav').hidden=all;$('hLab').textContent={day:'Your day',week:'Your week',month:planOn()?(off?'Past cycle':'This cycle'):'Your month',year:'Your year',all:'All of it'}[per];
   document.querySelectorAll('.perSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===per));
   const S=[];for(let i=5;i>=0;i--){const r=all?rangeFor('month',-i):rangeFor(per,off-i);S.push(recapNums(r.s,r.e))}
   $('hKpi').innerHTML=
@@ -1124,6 +1138,7 @@ function renderRecap(){
     kpi('Went out',sh(A.out),A.reimb>0?'friends paid back '+sh(A.reimb):all?'Since you started':cmpTxt(A.out,P.out,lab),'#C8573A',miniline(S.map(x=>x.out),'#C8573A'))+
     kpi('Kept',(A.net>0?'+':'')+sh(A.net),all||!(P.net||A.net)?'What stayed with you':lab.replace(/^the /,'')+' was '+sj(P.net),'#3E73B0',miniline(S.map(x=>x.net),'#3E73B0'),A.net<0?K.NG:A.net>0?K.PO:K.FG)+
     kpi('Saved',A.rate===null?'–':A.rate+'%',A.rate===null?'Nothing came in yet':'of what came in','#8661A8',ring(A.rate,'#8661A8'));
+  $('hFlow').innerHTML=per==='month'&&planOn()?flowCard(R):'';
 }
 document.querySelectorAll('.perSeg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;per=b.dataset.p;off=0;renderRecap()}));
 document.querySelectorAll('.rPrev').forEach(b=>b.onclick=()=>{off--;renderRecap()});document.querySelectorAll('.rNext').forEach(b=>b.onclick=()=>{if(off<0){off++;renderRecap()}});
@@ -1140,23 +1155,23 @@ function renderTrends(){
   // month by month
   const ms=[];for(let i=nb-1;i>=0;i--){const mk=cm-i;ms.push({mk,v:netOut(monthTx(mk))})}
   const mx=Math.max(1,...ms.map(m=>m.v)),sel=trSel==null?cm:trSel,bw=nb>7?20:32;
-  h.push('<div class="cd" style="gap:4px"><div class="sp">'+eb('Month by month')+'<span class="small mute">Rp jt, net</span></div><div class="mbars">'+ms.map(m=>{const s=m.mk===sel,cur=m.mk===cm;return '<button type="button" data-mb="'+m.mk+'" class="'+(s?'sel':'')+'" aria-label="'+esc(mkLabel(m.mk)+' '+rp(m.v))+'"><div class="tipw">'+(s?'<div class="tip"><span>'+esc(sh(m.v))+'</span><i></i></div>':'')+'</div><div class="trk" style="width:'+bw+'px"><i style="height:'+(m.v/mx*120).toFixed(0)+'px;background:'+(s||cur&&trSel==null?K.LIME:K.FG)+'"></i></div><span class="ml">'+esc(mkShort(m.mk))+'</span></button>'}).join('')+'</div></div>');
+  h.push('<div class="cd" style="gap:4px"><div class="sp">'+eb(planOn()?'Pay cycle by pay cycle':'Month by month')+'<span class="small mute">Rp jt, net</span></div><div class="mbars">'+ms.map(m=>{const s=m.mk===sel,cur=m.mk===cm;return '<button type="button" data-mb="'+m.mk+'" class="'+(s?'sel':'')+'" aria-label="'+esc(mkLabel(m.mk)+' '+rp(m.v))+'"><div class="tipw">'+(s?'<div class="tip"><span>'+esc(sh(m.v))+'</span><i></i></div>':'')+'</div><div class="trk" style="width:'+bw+'px"><i style="height:'+(m.v/mx*120).toFixed(0)+'px;background:'+(s||cur&&trSel==null?K.LIME:K.FG)+'"></i></div><span class="ml">'+esc(mkBar(m.mk,nb))+'</span></button>'}).join('')+'</div></div>');
   // pace (month only)
-  if(tw===1){const R=rangeFor('month',0),L=inR(R.s,R.e),P=monthTx(cm-1),nd=R.b.length,pnd=new Date(Math.floor((cm-1)/12),(cm-1)%12+1,0).getDate(),el=Math.min(nd,new Date().getDate());
-    const cum=(l,n)=>{const a=Array(31).fill(0);for(const t of l){const i=Math.min(30,new Date(t.ts).getDate()-1);if(t.type==='expense')a[i]+=ea(t);if(isReimb(t)&&!linkedOk(t))a[i]-=t.amount}let c=0;return a.map(v=>Math.max(0,c+=v)).slice(0,n)};
-    const cl=cum(L,el),cp=cum(P,Math.min(nd,pnd)),out=cl[el-1]||0,avg=out/Math.max(1,el),proj=avg*nd,pout=netOut(P),ch=pct(proj,pout);
+  if(tw===1){const R=rangeFor('month',0),L=inR(R.s,R.e),P=monthTx(cm-1),nd=R.b.length,S0=cStart(cm),SP=cStart(cm-1),pnd=dDiff(SP,S0),el=Math.min(nd,dDiff(S0,now)+1);
+    const cum=(l,n,z)=>{const a=Array(62).fill(0);for(const t of l){const i=Math.max(0,Math.min(61,dDiff(z,t.ts)));if(t.type==='expense')a[i]+=ea(t);if(isReimb(t)&&!linkedOk(t))a[i]-=t.amount}let c=0;return a.map(v=>Math.max(0,c+=v)).slice(0,n)};
+    const cl=cum(L,el,S0),cp=cum(P,Math.min(nd,pnd),SP),out=cl[el-1]||0,avg=out/Math.max(1,el),proj=avg*nd,pout=netOut(P),ch=pct(proj,pout);
     if(out||pout){const m2=Math.max(1,proj,...cp),X=i=>(i/Math.max(1,nd-1)*330).toFixed(1),Y=v=>(120-v/m2*84).toFixed(1);
       const pts=a=>a.map((v,i)=>X(i)+','+Y(v)).join(' '),mxX=X(el-1),myY=Y(out),tx0=Math.max(60,Math.min(270,+mxX));
-      h.push('<div class="cd" style="gap:8px">'+eb('Your pace this month')+'<p style="margin:2px 0 0;font-size:14px;line-height:1.5">You spend about <b>'+esc(sh(avg))+'</b> a day. The month will end near <b>'+esc(sh(proj))+'</b>'+(ch!==null&&pout?', <b style="color:'+(ch>0?K.NG:K.PO)+'">'+Math.abs(ch)+'% '+(ch>0?'higher':'lower')+'</b> than last month':'')+'.</p>'+
-      '<svg viewBox="0 0 330 130" width="100%" height="130" role="img" aria-label="Spending so far this month compared with last month" style="display:block;margin-top:6px"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+K.FG+'" stop-opacity="0.28"/><stop offset="1" stop-color="'+K.FG+'" stop-opacity="0"/></linearGradient></defs><g stroke="'+K.LN+'" stroke-dasharray="2 4"><line x1="0" y1="50" x2="330" y2="50"/><line x1="0" y1="85" x2="330" y2="85"/></g><line x1="0" y1="120" x2="330" y2="120" stroke="'+K.LN+'"/>'+
+      h.push('<div class="cd" style="gap:8px">'+eb('Your pace this '+W()+'')+'<p style="margin:2px 0 0;font-size:14px;line-height:1.5">You spend about <b>'+esc(sh(avg))+'</b> a day. The '+W()+' will end near <b>'+esc(sh(proj))+'</b>'+(ch!==null&&pout?', <b style="color:'+(ch>0?K.NG:K.PO)+'">'+Math.abs(ch)+'% '+(ch>0?'higher':'lower')+'</b> than last '+W()+'':'')+'.</p>'+
+      '<svg viewBox="0 0 330 130" width="100%" height="130" role="img" aria-label="Spending so far this '+W()+' compared with last '+W()+'" style="display:block;margin-top:6px"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+K.FG+'" stop-opacity="0.28"/><stop offset="1" stop-color="'+K.FG+'" stop-opacity="0"/></linearGradient></defs><g stroke="'+K.LN+'" stroke-dasharray="2 4"><line x1="0" y1="50" x2="330" y2="50"/><line x1="0" y1="85" x2="330" y2="85"/></g><line x1="0" y1="120" x2="330" y2="120" stroke="'+K.LN+'"/>'+
       (cp.length>1?'<polyline points="'+pts(cp)+'" fill="none" stroke="'+K.MU+'" stroke-width="1.5" stroke-dasharray="4 4"/>':'')+
       (el>1?'<polygon points="0,120 '+pts(cl)+' '+mxX+',120" fill="url(#ga)"/>':'')+
       (el<nd?'<polyline points="'+mxX+','+myY+' 330,'+Y(proj)+'" fill="none" stroke="'+K.TAN+'" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>':'')+
       (el>1?'<polyline points="'+pts(cl)+'" fill="none" stroke="'+K.FG+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>':'')+
       '<line x1="'+mxX+'" y1="'+myY+'" x2="'+mxX+'" y2="120" stroke="'+K.FG+'" stroke-width="1" stroke-dasharray="2 3"/><circle cx="'+mxX+'" cy="'+myY+'" r="6" fill="'+K.LIME+'" stroke="'+K.FG+'" stroke-width="2.5"/><rect x="'+(tx0-60)+'" y="4" width="120" height="24" rx="12" fill="'+K.FG+'"/><text x="'+tx0+'" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="'+K.CR+'" font-family="Inter, sans-serif">Day '+el+' · '+esc(sh(out))+'</text></svg>'+
-      '<div class="leg"><span><i style="display:inline-block;width:16px;height:3px;border-radius:2px;background:'+K.FG+'"></i>This month</span><span><i style="display:inline-block;width:16px;border-top:2px dashed '+K.MU+'"></i>Last month</span><span><i style="display:inline-block;width:16px;border-top:2px dotted '+K.TAN+'"></i>Where it is heading</span></div></div>')}}
+      '<div class="leg"><span><i style="display:inline-block;width:16px;height:3px;border-radius:2px;background:'+K.FG+'"></i>This '+W()+'</span><span><i style="display:inline-block;width:16px;border-top:2px dashed '+K.MU+'"></i>Last '+W()+'</span><span><i style="display:inline-block;width:16px;border-top:2px dotted '+K.TAN+'"></i>Where it is heading</span></div></div>')}}
   // categories over window
-  const s=new Date(new Date().getFullYear(),new Date().getMonth()-tw+1,1).getTime(),L=inR(s,now+1),by={};
+  const s=cStart(cm-tw+1),L=inR(s,now+1),by={};
   for(const t of L)if(t.type==='expense'){const c=t.category||UNC;by[c]=(by[c]||0)+ea(t)}
   const cats=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),tot=cats.reduce((a,x)=>a+x[1],0);
   if(cats.length){let top=cats.slice(0,6);if(cats.length>6)top=cats.slice(0,5).concat([['Everything else',cats.slice(5).reduce((a,x)=>a+x[1],0)]]);
@@ -1169,10 +1184,10 @@ function renderTrends(){
   h.push(habitsCard());
   // nearly-at-limit alert (current month)
   {const mt=monthTx(cm),bc={};for(const t of mt)if(t.type==='expense'){const c=t.category||UNC;bc[c]=(bc[c]||0)+ea(t)}
-   const d=new Date(),lft=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;
+   const d=new Date(),lft=cLeft();
    const w=[...bud.values()].filter(b=>b.limit>0).map(b=>({c:b.category,s:bc[b.category]||0,l:b.limit})).map(x=>({...x,r:x.s/x.l})).filter(x=>x.r>=.75).sort((a,b)=>b.r-a.r)[0];
-   if(w)h.push('<div class="cd" style="padding:16px"><div class="tipc">'+tile(kCat(w.c),44)+'<div><b>'+esc(w.c)+(w.r>1?' went over its limit':' is almost at its limit')+'</b><span class="m">'+esc(w.r>1?'It is '+sh(w.s-w.l)+' past the '+sh(w.l)+' limit. Maybe skip it for the rest of the month.':sh(w.l-w.s)+' left for '+lft+' days, about '+sh((w.l-w.s)/lft)+' a day. You have got this.')+'</span></div></div></div>')}
-  {const m=monthPace();if(m.p!==null&&m.A.out)h.push('<div class="cd dk" style="padding:16px"><div class="tipc">'+bolt()+'<span>'+(m.p<0?'Nice! You have spent <b>'+Math.abs(m.p)+'% less</b> than this time last month. Keep it up.':m.p>0?'You have spent <b>'+m.p+'% more</b> than this time last month. A few quiet days will even it out.':'You are spending about the same as this time last month.')+'</span></div></div>')}
+   if(w)h.push('<div class="cd" style="padding:16px"><div class="tipc">'+tile(kCat(w.c),44)+'<div><b>'+esc(w.c)+(w.r>1?' went over its limit':' is almost at its limit')+'</b><span class="m">'+esc(w.r>1?'It is '+sh(w.s-w.l)+' past the '+sh(w.l)+' limit. Maybe skip it for the rest of the '+W()+'.':sh(w.l-w.s)+' left for '+lft+' days, about '+sh((w.l-w.s)/lft)+' a day. You have got this.')+'</span></div></div></div>')}
+  {const m=monthPace();if(m.p!==null&&m.A.out)h.push('<div class="cd dk" style="padding:16px"><div class="tipc">'+bolt()+'<span>'+(m.p<0?'Nice! You have spent <b>'+Math.abs(m.p)+'% less</b> than this time last '+W()+'. Keep it up.':m.p>0?'You have spent <b>'+m.p+'% more</b> than this time last '+W()+'. A few quiet days will even it out.':'You are spending about the same as this time last '+W()+'.')+'</span></div></div>')}
   // places
   {const mer={};for(const t of L)if(t.type==='expense'){const k=t.merchant||'Unnamed';(mer[k]=mer[k]||{n:0,v:0,c:t.category});mer[k].n++;mer[k].v+=ea(t)}
    const ml=Object.entries(mer).sort((a,b)=>b[1].v-a[1].v).slice(0,5);
@@ -1183,10 +1198,10 @@ function renderTrends(){
 // ===== Journal
 let lrevOn=false,lmerOn=false;
 function perOpts(){const cm=mkOf(Date.now()),mks=new Set([cm,viewMK]);for(const t of tx.values())mks.add(mkOf(t.ts));const l=[...mks].filter(m=>m<=cm).sort((a,b)=>b-a).slice(0,24);
-  return l.map(m=>['m:'+m,new Date(Math.floor(m/12),m%12,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'}).replace('Sept','Sep')]).concat([['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days'],['ytd','This year'],['all','All time'],['custom','Pick dates…']])}
+  return l.map(m=>['m:'+m,planOn()?(m===cm?'This pay cycle':mkLabel(m)):new Date(Math.floor(m/12),m%12,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'}).replace('Sept','Sep')]).concat([['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days'],['ytd','This year'],['all','All time'],['custom','Pick dates…']])}
 function renderLedger(){
   document.querySelectorAll('.mlab').forEach(el=>el.textContent=mkLabel(viewMK));
-  const ps=$('lper'),pv=ps.value||'m:'+viewMK;{const o=perOpts(),sig=o.map(x=>x[0]).join('|');if(ps.dataset.sig!==sig){ps.dataset.sig=sig;ps.innerHTML=o.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('')}ps.value=o.some(x=>x[0]===pv)?pv:'m:'+viewMK}
+  const ps=$('lper'),pv=ps.value||'m:'+viewMK;{const o=perOpts(),sig=o.map(x=>x.join('=')).join('|');if(ps.dataset.sig!==sig){ps.dataset.sig=sig;ps.innerHTML=o.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('')}ps.value=o.some(x=>x[0]===pv)?pv:'m:'+viewMK}
   if(filt==='review'){lrevOn=true;filt='all'}
   const now0=Date.now(),cs=$('lcat'),cv=cs.value,q=$('lq').value.trim().toLowerCase();
   {const cats=[...new Set([...CAT_E,UNC,...CAT_I,...CAT_T,...[...tx.values()].map(t=>t.category).filter(Boolean)])].sort();
@@ -1220,22 +1235,23 @@ function renderLedger(){
   if(cal){
     const todayK=dkey(now);
     if(!calDay||mkOf(new Date(calDay+'T12:00:00'))!==viewMK)calDay=(viewMK===mkOf(now))?todayK:null;
-    const y=Math.floor(viewMK/12),m=viewMK%12,first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),dt={};
+    const cs0=cStart(viewMK),nd=dDiff(cs0,cStart(viewMK+1)),first=(new Date(cs0).getDay()+6)%7,dt={};
     for(const t of list){const k=dkey(t.ts),o=dt[k]||(dt[k]={o:0,i:0});if(t.type==='expense')o.o+=ea(t);else if(t.type==='income')o.i+=t.amount}
     let g='<div class="cd"><div class="calt"><b>'+esc(mkLabel(viewMK))+'</b><div class="nav"><button type="button" class="mprev" aria-label="Previous month">'+svg(IP.back,K.FG,20)+'</button><button type="button" class="mnext" aria-label="Next month">'+svg(IP.next,K.FG,20)+'</button></div></div><div class="calh">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calg">';
     for(let i=0;i<first;i++)g+='<span></span>';
-    for(let d=1;d<=nd;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),o=dt[k],sel=k===calDay;
-      g+='<button type="button" class="'+(sel?'sel':'')+(k===todayK&&!sel?' td':'')+'" data-day="'+k+'" aria-label="'+d+' '+esc(mkLabel(viewMK))+'"><span>'+d+'</span>'+(o&&o.i?'<em style="color:'+(sel?'#9BD3B4':K.PO)+'">+'+esc(ks(o.i))+'</em>':'')+(o&&o.o?'<em style="color:'+(sel?K.LIME:K.NG)+'">−'+esc(ks(o.o))+'</em>':'')+'</button>'}
+    for(let n=0;n<nd;n++){const D0=new Date(cs0);D0.setDate(D0.getDate()+n);const d=D0.getDate(),k=dkey(+D0),o=dt[k],sel=k===calDay,ml=planOn()&&(n===0||d===1)?' '+D0.toLocaleDateString('en-GB',{month:'short'}).slice(0,3):'';
+      g+='<button type="button" class="'+(sel?'sel':'')+(k===todayK&&!sel?' td':'')+'" data-day="'+k+'" aria-label="'+esc(dayLab(+D0))+'"><span>'+d+ml+'</span>'+(o&&o.i?'<em style="color:'+(sel?'#9BD3B4':K.PO)+'">+'+esc(ks(o.i))+'</em>':'')+(o&&o.o?'<em style="color:'+(sel?K.LIME:K.NG)+'">−'+esc(ks(o.o))+'</em>':'')+'</button>'}
     $('lcalbox').innerHTML=g+'</div></div>';
     const dl=calDay?list.filter(t=>dkey(t.ts)===calDay).sort((a,b)=>b.ts-a.ts):[];
     $('llist').innerHTML=calDay?(dl.length?dayCard(dl):'<div class="cd"><p class="empty">Nothing on '+esc(dayLab(new Date(calDay+'T12:00:00')))+'.</p></div>'):'<div class="cd"><p class="empty">Pick a day to see what happened.</p></div>';
     bindMonthNav();return;
   }
   $('lcalbox').innerHTML='';
+  const tri=(!lrevOn&&!lmerOn&&cs.value==='all'&&!q&&byMonth)?triCard():'';
   const fb=(lrevOn||lmerOn||cs.value!=='all'||$('ltype').value!=='all'||q)?'<div class="nudge" style="margin-top:12px"><span>'+esc(lrevOn?'Showing only things that need a look':lmerOn?'Showing only merged duplicates':'Some filters are on')+'</span><a href="#transactions" data-lclear>Show all</a></div>':'';
-  $('llist').innerHTML=fb+(list.length?(groups.length?groups.map(g=>dayCard(g.l)).join(''):'<div class="cd g0">'+rows(list)+'</div>'):'<div class="cd"><p class="empty">'+(loaded?(fb?'Nothing matches these filters.':'Nothing in this period yet.'):'Loading…')+'</p></div>');
+  $('llist').innerHTML=tri+fb+(list.length?(groups.length?groups.map(g=>dayCard(g.l)).join(''):'<div class="cd g0">'+rows(list)+'</div>'):'<div class="cd"><p class="empty">'+(loaded?(fb?'Nothing matches these filters.':'Nothing in this period yet.'):'Loading…')+'</p></div>');
 }
-function bindMonthNav(){document.querySelectorAll('.mprev').forEach(b=>b.onclick=()=>{viewMK--;$('lper').value='m:'+viewMK;renderAll()});document.querySelectorAll('.mnext').forEach(b=>b.onclick=()=>{viewMK++;$('lper').value='m:'+viewMK;renderAll()})}
+function bindMonthNav(){document.querySelectorAll('.mprev').forEach(b=>b.onclick=()=>{viewMK--;$('lper').value='m:'+viewMK;renderAll()});document.querySelectorAll('.mnext').forEach(b=>b.onclick=()=>{if(viewMK>=mkOf(Date.now()))return;viewMK++;$('lper').value='m:'+viewMK;renderAll()})}
 bindMonthNav();
 $('lq').addEventListener('input',renderLedger);
 $('lsBtn').onclick=()=>{const b=$('lsBox');b.hidden=!b.hidden;if(!b.hidden)$('lq').focus();else{$('lq').value='';renderLedger()}};
@@ -1256,15 +1272,15 @@ function renderBudget(){
   const cats=[...new Set([...Object.keys(bmap),...Object.keys(by).filter(c=>by[c]>0)])];
   cats.sort((a,b)=>(bmap[b]?1:0)-(bmap[a]?1:0)||((by[b]||0)/(bmap[b]?.limit||1e12))-((by[a]||0)/(bmap[a]?.limit||1e12))||(by[b]||0)-(by[a]||0));
   const tot=budTotal(),spent=netOut(mt),rb=sum(mt,t=>isReimb(t)),cur=viewMK===mkOf(Date.now());
-  const d=new Date(),lft=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;
+  const d=new Date(),lft=cLeft();
   let h='';
   if(tot>0){const rem=tot-spent,u=spent/tot,b=rem<0?'OVER':u>=.85?'ALMOST THERE':u>=.45&&u<=.55?'HALFWAY':Math.round(u*100)+'% USED';
-    h+='<div class="cd dk hero" style="margin-top:12px"><div class="sp">'+eb(rem<0?'Over this month':'Still yours this month')+'<span class="bdg">'+b+'</span></div><span class="big" style="font-size:44px">'+esc(sh(Math.abs(rem)))+'</span><span class="hs">'+esc('You have spent '+sh(spent)+' of '+sh(tot)+'.'+(rb?' The '+sh(rb)+' your friends paid back is already counted.':''))+'</span><div style="margin-top:8px">'+segbar(24,Math.round(Math.min(1,u)*24),rem<0?'#E58F7E':K.LIME,K.SEGOFF)+'</div></div>'}
-  else h+='<div class="cd dk hero" style="margin-top:12px">'+eb('Your month')+'<span class="big" style="font-size:40px">'+esc(sh(spent))+'</span><span class="hs">spent so far. Add a limit below and I will keep an eye on it for you.</span></div>';
+    h+='<div class="cd dk hero" style="margin-top:12px"><div class="sp">'+eb(rem<0?'Over this '+W()+'':'Still yours this '+W()+'')+'<span class="bdg">'+b+'</span></div><span class="big" style="font-size:44px">'+esc(sh(Math.abs(rem)))+'</span><span class="hs">'+esc('You have spent '+sh(spent)+' of '+sh(tot)+'.'+(rb?' The '+sh(rb)+' your friends paid back is already counted.':''))+'</span><div style="margin-top:8px">'+segbar(24,Math.round(Math.min(1,u)*24),rem<0?'#E58F7E':K.LIME,K.SEGOFF)+'</div></div>'}
+  else h+='<div class="cd dk hero" style="margin-top:12px">'+eb('Your '+W()+'')+'<span class="big" style="font-size:40px">'+esc(sh(spent))+'</span><span class="hs">spent so far. Add a limit below and I will keep an eye on it for you.</span></div>';
   h+=cats.map(c=>{const b=bmap[c],s=by[c]||0,k=kCat(c),p=b&&b.limit?s/b.limit*100:0,warn=b&&p>=85,open=bOpen===c;
     const right=!b?'<span class="pc">No limit</span>':p>100?'<span class="warn">Over</span>':warn?'<span class="warn">Almost there</span>':'<span class="pc">'+Math.round(p)+'%</span>';
     return '<div class="cd" style="margin-top:10px;padding:14px;gap:2px"><button type="button" class="bt" data-bedit="'+esc(c)+'">'+tile(k)+'<div><b>'+esc(c)+'</b><span>'+esc(sh(s))+(b?' of '+esc(sh(b.limit)):' spent')+'</span></div>'+right+'</button>'+(b?'<div style="margin-top:8px">'+pill(p,warn?K.NG:IC[k][2],10)+'</div>':'')+
-      (open?'<div class="bed"><input inputmode="text" autocomplete="off" data-money data-blim="'+esc(c)+'" value="'+(b?Math.round(b.limit).toLocaleString('id-ID'):'')+'" placeholder="Limit per month" aria-label="Limit for '+esc(c)+'"><button type="button" class="go" data-bsave="'+esc(c)+'">Save</button>'+(b?'<button type="button" data-bdel="'+esc(c)+'">Remove</button>':'')+'</div>':'')+'</div>'}).join('')||'<div class="cd"><p class="empty">No spending or limits this month yet.</p></div>';
+      (open?'<div class="bed"><input inputmode="text" autocomplete="off" data-money data-blim="'+esc(c)+'" value="'+(b?Math.round(b.limit).toLocaleString('id-ID'):'')+'" placeholder="Limit per '+W()+'" aria-label="Limit for '+esc(c)+'"><button type="button" class="go" data-bsave="'+esc(c)+'">Save</button>'+(b?'<button type="button" data-bdel="'+esc(c)+'">Remove</button>':'')+'</div>':'')+'</div>'}).join('')||'<div class="cd"><p class="empty">No spending or limits this '+W()+' yet.</p></div>';
   if(tot>0&&cur&&tot-spent>0){const w=cats.find(c=>bmap[c]&&(by[c]||0)/bmap[c].limit>=.85);
     h+='<div class="cd" style="padding:16px"><div class="tipc">'+bolt()+'<div><b>You can spend about '+esc(sh((tot-spent)/lft))+' a day</b><span class="m">'+esc('That is '+sh(tot-spent)+' across the next '+lft+' days.'+(w?' '+w+' is close to its limit, so go easy there.':' Everything is within its limit.'))+'</span></div></div></div>'}
   $('bRoot').innerHTML=h;
@@ -1282,7 +1298,7 @@ $('bAdd').onclick=async()=>{const c=$('bCat').value,v=parseAmt($('bAmt').value);
 
 // ===== Plans: saving for
 let plTab='month',gFilt='on';
-function setPlan(t){plTab=t;$('pl-month').hidden=t!=='month';$('pl-goals').hidden=t!=='goals';document.querySelectorAll('#plansw button').forEach(b=>b.classList.toggle('on',b.dataset.pl===t));$('plTitle').textContent=t==='month'?'Your month':'Saving for';$('plSub').textContent=t==='month'?'How much room you have left.':'The things worth waiting for.';$('plActs').hidden=t!=='goals'}
+function setPlan(t){plTab=t;$('pl-month').hidden=t!=='month';$('pl-goals').hidden=t!=='goals';document.querySelectorAll('#plansw button').forEach(b=>b.classList.toggle('on',b.dataset.pl===t));$('plTitle').textContent=t==='month'?(planOn()?'Your pay cycle':'Your month'):'Saving for';$('plSub').textContent=t==='month'?'How much room you have left.':'The things worth waiting for.';$('plActs').hidden=t!=='goals'}
 $('plansw').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)setPlan(b.dataset.pl)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-plgoals]'))setPlan('goals');if(e.target.closest('[data-plmonth]'))setPlan('month');if(e.target.closest('[data-gnew]')){setPlan('goals');openGf()}});
 $('gChips').addEventListener('click',e=>{const b=e.target.closest('[data-gf]');if(!b)return;gFilt=b.dataset.gf;document.querySelectorAll('#gChips .chip').forEach(x=>x.classList.toggle('on',x===b));renderGoals()});
@@ -1456,28 +1472,29 @@ function goldAuto(){if(window.__standalone){if(!hrtaDone&&acc.size){hrtaDone=tru
 function habits(){
   const cm=mkOf(Date.now()),want=tw===1?3:tw;let first=cm;for(const t of tx.values())if(t.type==='expense'&&t.status!=='merged'){const m=mkOf(t.ts);if(m<first)first=m}
   const from=Math.max(first,cm-want),n=cm-from;if(n<1)return null;
-  const by={},cur={},s0=new Date(Math.floor(from/12),from%12,1).getTime(),s1=new Date(Math.floor(cm/12),cm%12,1).getTime();
-  for(const t of live())if(t.type==='expense'){const c=t.category||UNC,v=ea(t);if(t.ts>=s0&&t.ts<s1){const o=by[c]||(by[c]={v:0,n:0});o.v+=v;if(v>0)o.n++}else if(t.ts>=s1)cur[c]=(cur[c]||0)+v}
-  const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),frac=Math.min(1,d.getDate()/dim);
-  const list=Object.entries(by).map(([c,o])=>({c,m:o.v/n,cnt:o.n/n,each:o.n?o.v/o.n:0,now:cur[c]||0})).filter(x=>x.m>=1000).sort((a,b)=>b.m-a.m);
-  for(const c of Object.keys(cur))if(!by[c]&&cur[c]>0)list.push({c,m:0,cnt:0,each:0,now:cur[c],fresh:1});
+  const by={},cur={},s0=cStart(from),s1=cStart(cm);
+  for(const t of live())if(t.type==='expense'){const c=t.category||UNC,v=ea(t);if(t.ts>=s0&&t.ts<s1){const o=by[c]||(by[c]={v:0,n:0,w:Array(n).fill(0)});o.v+=v;o.w[Math.max(0,Math.min(n-1,mkOf(t.ts)-from))]+=v;if(v>0)o.n++}else if(t.ts>=s1)cur[c]=(cur[c]||0)+v}
+  const frac=Math.min(1,(dDiff(s1,Date.now())+1)/dDiff(s1,cStart(cm+1)));
+  const mid=o=>{if(n<3)return o.v/n;const w=[...o.w].sort((a,b)=>a-b),k=n>>1;return n%2?w[k]:(w[k-1]+w[k])/2};
+  const list=Object.entries(by).map(([c,o])=>({c,m:mid(o),cnt:o.n/n,each:o.n?o.v/o.n:0,now:cur[c]||0})).filter(x=>x.m>=1000).sort((a,b)=>b.m-a.m);
+  for(const c of Object.keys(cur))if(!list.some(x=>x.c===c)&&cur[c]>0)list.push({c,m:0,cnt:0,each:0,now:cur[c],fresh:1});
   return{list,n,from,frac,total:list.reduce((a,x)=>a+x.m,0)};
 }
 const sugg=v=>Math.max(50000,Math.ceil(v/50000)*50000);
 function habitsCard(){
-  const H=habits();if(!H||!H.list.length)return '<div class="cd">'+eb('Your habits')+'<p class="empty">Once a full month of spending is in, I will show your usual amount for every category.</p></div>';
+  const H=habits();if(!H||!H.list.length)return '<div class="cd">'+eb('Your habits')+'<p class="empty">Once a full '+W()+' of spending is in, I will show your usual amount for every category.</p></div>';
   const bmap={};for(const b of bud.values())bmap[b.category]=b;
-  const lab=mkShort(H.from)+(H.n>1?' – '+mkShort(mkOf(Date.now())-1):'')+' · '+H.n+(H.n>1?' months':' month');
+  const lab=planOn()?dS(cStart(H.from))+' – '+dS(cStart(mkOf(Date.now()))-1)+' · '+H.n+(H.n>1?' cycles':' cycle'):mkShort(H.from)+(H.n>1?' – '+mkShort(mkOf(Date.now())-1):'')+' · '+H.n+(H.n>1?' months':' month');
   const missing=H.list.filter(x=>!x.fresh&&x.c!==UNC&&!bmap[x.c]&&x.m>=25000);
   return '<div class="cd g0"><div class="sp">'+eb('Your habits')+'<span class="small mute" style="font-size:12px">'+esc(lab)+'</span></div>'+
-   '<div class="sp" style="margin:8px 0 10px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span class="small mute" style="font-size:12px">A usual month</span><span class="num" style="font-size:28px;color:var(--fg)">'+esc(sh(H.total))+'</span></div><span class="small mute" style="font-size:12px;text-align:right">about '+esc(sh(H.total/30.4))+' a day</span></div>'+
+   '<div class="sp" style="margin:8px 0 10px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span class="small mute" style="font-size:12px">A usual '+W()+'</span><span class="num" style="font-size:28px;color:var(--fg)">'+esc(sh(H.total))+'</span></div><span class="small mute" style="font-size:12px;text-align:right">about '+esc(sh(H.total/30.4))+' a day</span></div>'+
    H.list.map(x=>{const k=kCat(x.c),col=IC[k],b=bmap[x.c],exp=x.m*H.frac,r=x.m?x.now/x.m:0,ahead=x.m&&x.now>exp*1.15&&x.now>20000,s2=sugg(x.m);
-     const sub=x.fresh?'New this month':[sh(x.m*12/52)+' a week',x.c==='Food & drink'||x.c==='Transport'||x.c==='Groceries'?sh(x.m/30.4)+' a day':null,x.cnt>=1?(Math.round(x.cnt*10)/10).toString().replace('.',',')+'× a month':null,x.cnt>=1?sh(x.each)+' each':null].filter(Boolean).join(' · ');
+     const sub=x.fresh?'Not one of your regulars':[sh(x.m*12/52)+' a week',x.c==='Food & drink'||x.c==='Transport'||x.c==='Groceries'?sh(x.m/30.4)+' a day':null,x.cnt>=1?(Math.round(x.cnt*10)/10).toString().replace('.',',')+'× a '+W():null,x.cnt>=1?sh(x.each)+' each':null].filter(Boolean).join(' · ');
      return '<div class="cr" style="align-items:flex-start">'+tile(k,36)+'<div><div class="sp"><span>'+esc(x.c)+'</span><b>'+esc(x.fresh?'–':sh(x.m))+'</b></div><span class="small mute" style="font-size:12px;line-height:1.4">'+esc(sub)+'</span>'+
-      (x.m?pill(Math.min(100,r*100),ahead?K.NG:col[2],6)+'<span class="small" style="font-size:12px;color:'+(ahead?K.NG:K.MU)+'">'+esc('This month '+sh(x.now)+' · '+Math.round(r*100)+'% of usual'+(ahead?', ahead of pace':''))+'</span>':'<span class="small mute" style="font-size:12px">This month '+esc(sh(x.now))+'</span>')+
+      (x.m?pill(Math.min(100,r*100),ahead?K.NG:col[2],6)+'<span class="small" style="font-size:12px;color:'+(ahead?K.NG:K.MU)+'">'+esc('This '+W()+' '+sh(x.now)+' · '+Math.round(r*100)+'% of usual'+(ahead?', ahead of pace':''))+'</span>':'<span class="small mute" style="font-size:12px">This '+W()+' '+esc(sh(x.now))+'</span>')+
       (x.fresh||x.c===UNC?(x.c===UNC?'<span class="small mute" style="font-size:12px">Give these a category in your Journal so they count in the right place.</span>':''):'<div class="row" style="gap:6px;margin-top:2px">'+(b?'<span class="small mute" style="font-size:12px">Limit '+esc(sh(b.limit))+'</span>':'')+(b&&Math.abs(b.limit-s2)<1?'':'<button type="button" class="chip" style="min-height:34px;padding:0 12px;font-size:12px" data-hset="'+esc(x.c)+'" data-hv="'+s2+'">'+(b?'Change to ':'Set limit ')+esc(sh(s2))+'</button>')+'</div>')+'</div></div>'}).join('')+
    (missing.length?'<button type="button" class="go wide" data-hall style="margin-top:12px">Set limits for '+missing.length+' more '+(missing.length>1?'categories':'category')+' from your habits</button>':'')+
-   '<p class="small mute" style="font-size:12px;margin:10px 0 0;line-height:1.45">Usual means your average month over this period, after friends paid you back. Suggested limits round your usual up to the next Rp 50 rb. Change the period with the buttons at the top.</p></div>';
+   '<p class="small mute" style="font-size:12px;margin:10px 0 0;line-height:1.45">Usual means what a normal '+W()+' looks like: the middle one of this period, after friends paid you back, so one big purchase does not skew it. Suggested limits round your usual up to the next Rp 50 rb. Change the period with the buttons at the top.</p></div>';
 }
 $('trRoot').addEventListener('click',async e=>{
   const b=e.target.closest('[data-hset]');
@@ -1583,7 +1600,7 @@ $('wRoot').addEventListener('click',async e=>{
 const PK_ACC=new Set(['qaAcc','qaTo','eAcc','eTo','gFrom']),PK_CAT=new Set(['lcat','eCat','bCat','qaCat']);
 function pkTitle(s){const l=s.id&&document.querySelector('label[for="'+s.id+'"]');return (l&&l.textContent.trim())||s.getAttribute('aria-label')||'Choose one'}
 function pkIcon(s,o){
-  if(PK_CAT.has(s.id)){if(o.value==='all')return tile('target',36);return tile(kCat(o.textContent.trim()),36)}
+  if(PK_CAT.has(s.id)||s.dataset.tri!=null){if(!o.value)return tile('q',36);if(o.value==='all')return tile('target',36);return tile(kCat(o.textContent.trim()),36)}
   if(PK_ACC.has(s.id)){const a=acc.get(o.value);if(!a)return tile('q',36);const ck=cardKind(a),m={livin:'bank',cc:'card',bca:'bank',krom:'wallet',gold:'gold',cash:'wallet',ew:'wallet',def:'bank'};return tile(m[ck]||'bank',36)}
   if(s.id==='lper')return tile(o.value.startsWith('m:')?'cal':o.value==='custom'?'target':'hour',36);
   if(s.id==='lsort')return tile({new:'hour',old:'hour',big:'up',small:'in',az:'q'}[o.value]||'q',36);
@@ -1594,7 +1611,7 @@ let pkSel=null;
 function openPicker(s){
   pkSel=s;$('pickT').textContent=pkTitle(s);let h='',grp='';
   [...s.options].forEach((o,i)=>{if(o.disabled||o.hidden)return;
-    if(s.id==='lper'){const g=o.value.startsWith('m:')?'Months':'Other ranges';if(g!==grp){grp=g;h+='<span class="pkg">'+g+'</span>'}}
+    if(s.id==='lper'){const g=o.value.startsWith('m:')?(planOn()?'Pay cycles':'Months'):'Other ranges';if(g!==grp){grp=g;h+='<span class="pkg">'+g+'</span>'}}
     const on=o.value===s.value;h+='<button type="button" class="pko'+(on?' on':'')+'" data-pi="'+i+'">'+pkIcon(s,o)+'<span>'+esc(o.textContent.replace('Sept','Sep'))+'</span>'+(on?svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',K.FG,20,2.4):'')+'</button>'});
   $('pickL').innerHTML=h;$('pick').classList.add('on');
   const a=$('pickL').querySelector('.on');if(a)setTimeout(()=>a.scrollIntoView({block:'center'}),0);
@@ -1622,11 +1639,33 @@ function payDate(mi){const y=Math.floor(mi/12),m=mi%12,dim=new Date(y,m+1,0).get
   if(w===6)d.setDate(d.getDate()-1);else if(w===0)d.setDate(d.getDate()+(planS.sun==='mon'?1:-2));d.setHours(0,0,0,0);return d.getTime()}
 // When the salary actually lands early (or a little late), that day starts the pay cycle.
 const isSalaryTx=t=>t.type==='income'&&!isReimb(t)&&(t.category==='Salary'||/\b(gaji|salary|payroll)\b/i.test(t.merchant||''))&&(!planS.salary||t.amount>=planS.salary*.5);
-function realPay(mi){const d=payDate(mi);let best=null;
-  for(const t of live())if(isSalaryTx(t)&&t.ts>=d-15*864e5&&t.ts<d+6*864e5&&(!best||Math.abs(t.ts-d)<Math.abs(best.ts-d)))best=t;
-  if(!best)return d;const x=new Date(best.ts);x.setHours(0,0,0,0);return x.getTime()}
-function payCycle(now){now=now||Date.now();const n=new Date(now);let mi=n.getFullYear()*12+n.getMonth();if(realPay(mi)>now)mi--;if(realPay(mi+1)<=now)mi++;const s=realPay(mi),e=realPay(mi+1);
-  return{s,e,key:String(mi),daysLeft:Math.max(1,Math.ceil((e-new Date(new Date(now).toDateString()).getTime())/864e5)),days:Math.round((e-s)/864e5)}}
+const day0=ts=>{const x=new Date(ts);x.setHours(0,0,0,0);return x.getTime()};
+const dDiff=(a,b)=>Math.round((day0(b)-day0(a))/864e5);
+const dS=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'}).replace('Sept','Sep');
+const W=()=>planOn()?'pay cycle':'month';
+function salaryOf(mi){const d=payDate(mi);let best=null;
+  for(const t of live())if(isSalaryTx(t)&&t.ts>=d-15*864e5&&t.ts<d+6*864e5&&(!best||Math.abs(t.ts-d)<Math.abs(best.ts-d)))best=t;return best}
+// Start of a cycle: the day the salary landed. If payday has passed and nothing landed yet, the old cycle stays open for up to 6 days.
+function realPay(mi){const d=payDate(mi),best=salaryOf(mi);if(best)return day0(best.ts);
+  const n=Date.now();if(n>=d&&n<d+6*864e5&&salaryOf(mi-1)){const x=new Date(day0(n));x.setDate(x.getDate()+1);return x.getTime()}return d}
+let cyC=new Map(),cyTx=null,cyN=0,cyP=null,cyD='';
+function cStart(mk){if(!planOn())return new Date(Math.floor(mk/12),mk%12,1).getTime();
+  const D0=dkey(Date.now());if(cyTx!==tx||cyN!==tx.size||cyP!==planS||cyD!==D0){cyC.clear();cyTx=tx;cyN=tx.size;cyP=planS;cyD=D0}
+  let v=cyC.get(mk);if(v==null){v=realPay(mk);cyC.set(mk,v)}return v}
+function mkOf(ts){let mi=calMk(ts);if(!planOn())return mi;const v=+new Date(ts);if(cStart(mi)>v)mi--;else if(cStart(mi+1)<=v)mi++;return mi}
+const mkLabel=mk=>planOn()?dS(cStart(mk))+' – '+dS(cStart(mk+1)-1)+(calMk(Date.now())-mk>11?' '+Math.floor(mk/12):''):new Date(Math.floor(mk/12),mk%12,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const mkBar=(mk,nb)=>{if(!planOn())return mkShort(mk);const d=new Date(cStart(mk));return nb>7?d.getDate()+'/'+(d.getMonth()+1):dS(+d)};
+const cLeft=()=>Math.max(1,dDiff(Date.now(),cStart(mkOf(Date.now())+1)));
+function payCycle(now){now=now||Date.now();const mi=mkOf(now),s=cStart(mi),e=cStart(mi+1),pend=mi===mkOf(Date.now())&&payDate(mi+1)<=Date.now()&&!salaryOf(mi+1);
+  return{s,e,mi,pend,key:String(mi),daysLeft:Math.max(1,dDiff(now,e)),days:dDiff(s,e)}}
+// Runs before every redraw: when a new salary opens a new cycle, move the Journal and Plans along with it.
+let lastCm=null;
+function cycTick(){cyC.clear();const c=mkOf(Date.now()),was=lastCm==null?calMk(Date.now()):lastCm;
+  if(c!==was&&viewMK===was){viewMK=c;const p=$('lper');if(p.value.startsWith('m:'))p.value=''}
+  lastCm=c;const on=planOn(),q=(s,a,b)=>{const el=document.querySelector(s);if(el)el.textContent=on?a:b};
+  q('.perSeg [data-p="month"]','Cycle','Month');q('#plansw [data-pl="month"]','This pay cycle','This month');
+  q('#trSeg [data-tw="1"]','This','Month');q('#trSeg [data-tw="3"]','Last 3','3 mo');q('#trSeg [data-tw="6"]','Last 6','6 mo');q('#trSeg [data-tw="12"]','Last 12','Year');
+  if(plTab==='month')$('plTitle').textContent=on?'Your pay cycle':'Your month';const n=$('bNote');if(n)n.textContent=on?'Limits start fresh every time your salary lands. Tap a category above to change or remove its limit.':'Limits repeat every month. Tap a category above to change or remove its limit.'}
 const planOn=()=>planS.salary>0;
 function commitments(cyc){
   const L=[];
@@ -1652,17 +1691,18 @@ function cycleMoney(at){
   const L=commitments(cyc),fixed=L.reduce((a,c)=>a+c.amount,0),paidExp=L.filter(c=>c.tx&&c.tx.type==='expense'&&c.tx.ts>=cyc.s).reduce((a,c)=>a+ea(c.tx),0);
   const inCyc=live().filter(t=>t.ts>=cyc.s&&t.ts<cyc.e),spent=Math.max(0,netOut(inCyc)-paidExp);
   const today=sum(inCyc,t=>t.type==='expense'&&dkey(t.ts)===dkey(now));
-  const save=planS.save||0,room=income-fixed-save,free=room-spent,left=cyc.daysLeft;
+  const save=planS.save||0,room=income-fixed-save,free=room-spent,left=cyc.pend?Math.max(1,dDiff(Date.now(),payDate(cyc.mi+1))+6):cyc.daysLeft;
   const safe=Math.max(0,Math.max(0,(free+today)/left)-today);
   return{cyc,income,got,L,fixed,save,room,spent,free,today,left,safe,unpaid:L.filter(c=>!c.paid).reduce((a,c)=>a+c.amount,0)};
 }
 const longDay=ts=>new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/^(\w+) /,'$1, ').replace('Sept','Sep');
 function payHero(){
   const M=cycleMoney(),P=(Date.now()-M.cyc.s<4*864e5)?cycleMoney(M.cyc.s-1):null,used=M.room>0?Math.min(1,M.spent/M.room):1,badge=M.free<0?'OVER':M.safe<=0?'TAKE IT EASY':used>.9?'CAREFUL':'ALL GOOD';
-  const sub=M.free<0?'You are '+sh(-M.free)+' past what is free this pay cycle. Payday is '+longDay(M.cyc.e)+'.':'That leaves '+sh(M.free)+' until payday on '+longDay(M.cyc.e)+' ('+M.left+(M.left===1?' day':' days')+')'+(M.today?', after today\'s '+rp(M.today):'')+'.';
+  const sub=M.cyc.pend?(M.free<0?'You are '+sh(-M.free)+' past what is free, and your salary has not landed yet.':'That leaves '+sh(M.free)+' while you wait for your salary.'):M.free<0?'You are '+sh(-M.free)+' past what is free this pay cycle. Payday is '+longDay(M.cyc.e)+'.':'That leaves '+sh(M.free)+' until payday on '+longDay(M.cyc.e)+' ('+M.left+(M.left===1?' day':' days')+')'+(M.today?', after today\'s '+rp(M.today):'')+'.';
   $('hHero').innerHTML='<div class="sp">'+eb('You can spend today')+'<span class="bdg">'+badge+'</span></div><span class="big">'+esc(rp(M.safe))+'</span><span class="hs">'+esc(sub)+(M.unpaid?' '+esc(sh(M.unpaid)+' in fixed costs is still to go out, and is already set aside.'):'')+'</span>'+(P?'<span class="hs" style="margin-top:4px;color:'+(P.free<0?'#F2B8AA':'#BFE3CF')+'">'+esc('Last pay cycle ('+new Date(P.cyc.s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+new Date(P.cyc.e-864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'): '+(P.free<0?'went '+sh(-P.free)+' over.':'ended with '+sh(P.free)+' left.'))+'</span>':'')+'<div style="margin-top:6px">'+segbar(24,Math.round(used*24),M.free<0?'#E58F7E':K.LIME,K.SEGOFF)+'</div><div class="st3"><div><span class="lab">Today</span><span class="kv">'+esc(sh(M.today))+'</span></div><div><span class="lab">This pay cycle</span><span class="kv">'+esc(sh(M.spent))+'</span></div><div><span class="lab">Free to spend</span><span class="kv">'+esc(sh(Math.max(0,M.free)))+'</span></div></div>';
   // salary nudge
-  const n=$('hPay');if(n){const show=!M.got&&Date.now()>=M.cyc.s&&planS.skip!==M.cyc.key;n.hidden=!show;if(show)n.innerHTML='<span>Payday was '+esc(longDay(M.cyc.s))+'. Did your <b>'+esc(sh(planS.salary))+'</b> salary come in?</span><div style="display:flex;gap:6px;flex:none"><button type="button" class="chip" data-payskip style="min-height:38px">Not yet</button><a href="#dashboard" data-paylog>Log it</a></div>'}
+  const n=$('hPay');if(n){const sk=M.cyc.key+':'+dkey(Date.now()),pd=M.cyc.pend?payDate(M.cyc.mi+1):M.cyc.s,show=(M.cyc.pend||!M.got&&Date.now()>=M.cyc.s)&&planS.skip!==sk&&planS.skip!==M.cyc.key;n.hidden=!show;if(show)n.innerHTML='<span>Payday was '+esc(longDay(pd))+'. Did your <b>'+esc(sh(planS.salary))+'</b> salary come in?</span><div style="display:flex;gap:6px;flex:none"><button type="button" class="chip" data-payskip style="min-height:38px">Not yet</button><a href="#dashboard" data-paylog>Log it</a></div>'}
+  {const x=dblHtml(),d2=$('hDbl');d2.hidden=!x;d2.innerHTML=x}
 }
 function dtiCard(M){
   const inst=M.L.filter(c=>c.kind==='installment').reduce((a,c)=>a+c.amount,0),p=planS.salary?inst/planS.salary*100:0,pf=planS.salary?M.fixed/planS.salary*100:0;
@@ -1673,7 +1713,7 @@ function payCard(){
   if(!planOn())return '<div class="cd dk" style="padding:16px"><div class="tipc">'+bolt()+'<div><b>Plan by payday</b><span class="m">Tell me your payday and take-home pay. I will set aside your installments and bills first, then show what is really free each day.</span></div></div><button type="button" class="go wide" data-payset style="background:var(--lime);color:var(--fg);margin-top:10px">Set up my pay cycle</button></div>';
   const M=cycleMoney();
   const rows=M.L.map((c,i)=>'<div class="rw'+(i?'':' f')+'" style="cursor:default">'+tile(c.kind==='installment'?'gold':c.kind==='subscription'?'fun':'bills',36)+'<span class="t"><b>'+esc(c.name)+'</b><span>'+esc((c.kind==='installment'?'Installment':c.kind==='subscription'?'Subscription':'Bill')+(c.paid?(c.tx?' · paid '+dmy(c.tx.ts):' · marked paid'):(c.day?' · usually on the '+ord(c.day):' · not paid yet')))+'</span></span><button type="button" class="chip'+(c.paid?' on':'')+'" style="min-height:34px;padding:0 12px;font-size:12px" data-paymark="'+esc(c.id)+'"'+(c.tx?' disabled':'')+'>'+(c.paid?'Paid':'Mark paid')+'</button><b class="a">'+esc(sh(c.amount))+'</b></div>').join('');
-  return '<div class="cd dk hero" style="margin-top:12px;gap:6px"><div class="sp">'+eb('This pay cycle')+'<span class="bdg">'+M.left+(M.left===1?' DAY':' DAYS')+' TO PAYDAY</span></div><span class="small" style="color:var(--mud)">'+esc(longDay(M.cyc.s)+' – '+longDay(M.cyc.e-864e5))+'</span>'+
+  return (dblHtml()?'<div class="nudge dbl" style="margin-top:12px">'+dblHtml()+'</div>':'')+'<div class="cd dk hero" style="margin-top:12px;gap:6px"><div class="sp">'+eb('This pay cycle')+'<span class="bdg">'+M.left+(M.left===1?' DAY':' DAYS')+' TO PAYDAY</span></div><span class="small" style="color:var(--mud)">'+esc(longDay(M.cyc.s)+' – '+longDay(M.cyc.e-864e5))+'</span>'+
    '<div class="gold3" style="border-top-color:rgba(245,241,232,.15)"><div><span style="color:var(--mud)">Came in</span><b style="color:var(--cr)">'+esc(sh(M.income))+'</b><span style="color:var(--mud)">'+(M.got?'recorded':'expected')+'</span></div><div><span style="color:var(--mud)">Set aside</span><b style="color:var(--cr)">'+esc(sh(M.fixed+M.save))+'</b><span style="color:var(--mud)">fixed'+(M.save?' + saving':'')+'</span></div><div><span style="color:var(--mud)">Free</span><b style="color:var(--lime)">'+esc(sh(Math.max(0,M.free)))+'</b><span style="color:var(--mud)">after '+esc(sh(M.spent))+' spent</span></div></div></div>'+
    '<div class="cd g0"><div class="sp">'+eb('Already promised')+'<span class="small mute" style="font-size:12px">'+esc(sh(M.unpaid))+' still to go</span></div>'+(rows||'<p class="empty">No fixed costs yet. Add rent, phone, subscriptions and so on below.</p>')+'</div>'+dtiCard(M)+
    '<button type="button" class="lnk" data-payset style="margin:10px 22px 0">Change pay and fixed costs</button>';
@@ -1704,10 +1744,38 @@ document.addEventListener('click',async e=>{
   if(T.closest('[data-pysave]')){const sal=parseAmt($('pySal').value);if(!sal){$('pySal').focus();return}const sunB=document.querySelector('[data-pysun].on');
     payEdit=false;document.activeElement?.blur?.();const {salaryDraft,saveDraft,...base}=planS;await savePlan({...base,salary:sal,payDay:Math.min(31,Math.max(1,parseInt($('pyDay').value)||28)),sun:sunB?sunB.dataset.pysun:'fri',save:parseAmt($('pySave').value)||0});return}
   const mk=T.closest('[data-paymark]');if(mk&&!mk.disabled){const k=payCycle().key,m={...(planS.marks||{})},l=new Set(m[k]||[]);l.has(mk.dataset.paymark)?l.delete(mk.dataset.paymark):l.add(mk.dataset.paymark);m[k]=[...l];await savePlan({...planS,marks:m});return}
-  if(T.closest('[data-payskip]')){await savePlan({...planS,skip:payCycle().key});return}
-  if(T.closest('[data-paylog]')){e.preventDefault();const c=payCycle();if(!db||!myId)return;const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');
+  if(T.closest('[data-dbl]')){const one=T.closest('[data-dbl]').dataset.dbl==='1';await savePlan(one?{...planS,save:0}:{...planS,saveOk:planS.save});return}
+  if(T.closest('[data-payskip]')){await savePlan({...planS,skip:payCycle().key+':'+dkey(Date.now())});return}
+  if(T.closest('[data-paylog]')){e.preventDefault();const c0=payCycle(),c={s:c0.pend?payDate(c0.mi+1):c0.s};if(!db||!myId)return;const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');
     try{await docT('tx_m_'+rid()).set({kind:'tx',src:'manual',via:'manual',type:'income',dir:null,amount:planS.salary,merchant:'Salary '+new Date(c.s).toLocaleDateString('en-GB',{month:'short',year:'numeric'}),category:'Salary',accountId:d?d.id:null,toAccountId:null,method:null,ref:null,ts:c.s+9*36e5,tsSrc:'manual',conf:100,status:'confirmed',dupOf:null,dupScore:null,raw:'',note:'Logged from the payday reminder',at:Date.now()})}catch(err){}return}
 });
+
+// "Put aside" that is really the gold installment would be taken off twice
+function dblPlan(){if(!planOn()||!planS.save||planS.saveOk===planS.save)return null;for(const a of acc.values())if(a.plan&&a.plan.pay>0&&a.plan.paid<a.plan.n&&Math.abs(a.plan.pay-planS.save)<=a.plan.pay*.03)return a;return null}
+function dblHtml(){const a=dblPlan();return a?'<span>You put aside <b>'+esc(sh(planS.save))+'</b> each cycle, and <b>'+esc(a.name)+'</b> also takes '+esc(sh(a.plan.pay))+'. Is that the same money? Right now it is taken off twice.</span><div class="btns"><button type="button" class="chip on" data-dbl="1" style="min-height:38px">Same, count once</button><button type="button" class="chip" data-dbl="0" style="min-height:38px">No, both</button></div>':''}
+// What the salary turned into, for the cycle on screen
+function flowCard(R){
+  const M=cycleMoney(R.cur?undefined:R.e-1),paid=M.L.filter(c=>c.paid),ids=new Set(paid.map(c=>c.tx&&c.tx.id).filter(Boolean)),by={};
+  for(const t of inR(R.s,R.e))if(t.type==='expense'&&!ids.has(t.id)){const c=t.category||UNC;by[c]=(by[c]||0)+ea(t)}
+  const out=[...paid.map(c=>({n:c.name,v:c.amount,k:'gold',s:c.tx?'paid '+dmy(c.tx.ts):'marked paid'}))],cats=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  cats.slice(0,5).forEach(([c,v])=>out.push({n:c,v,k:kCat(c)}));const rest=cats.slice(5).reduce((a,x)=>a+x[1],0);if(rest)out.push({n:'Everything else',v:rest,k:'q'});
+  const un=sum(inR(R.s,R.e),t=>isReimb(t)&&!linkedOk(t)),tot=out.reduce((a,x)=>a+x.v,0)-un,inc=M.income,left=inc-tot,base=Math.max(inc,tot+un,1);
+  if(!inc&&!tot)return '';
+  const pc=v=>Math.round(v/Math.max(1,inc)*100)+'%';
+  return '<div class="cd g0"><div class="sp">'+eb('Where your pay went')+'<span class="small mute" style="font-size:12px">'+esc(R.label)+'</span></div>'+
+   '<div class="flw">'+out.map(x=>'<i style="width:'+(x.v/base*100).toFixed(2)+'%;background:'+IC[x.k][2]+'"></i>').join('')+(left>0?'<i style="flex:1;background:var(--ln)"></i>':'')+'</div>'+
+   '<div class="rw f" style="cursor:default">'+tile('in',36)+'<span class="t"><b>'+(M.got||!R.cur?'Came in':'Expected in')+'</b><span>'+(M.got||!R.cur?'salary and other money':'salary not logged yet')+'</span></span><b class="a" style="color:'+K.PO+'">+'+esc(sh(inc))+'</b></div>'+
+   out.map(x=>'<div class="rw" style="cursor:default">'+tile(x.k,36)+'<span class="t"><b>'+esc(x.n)+'</b><span>'+esc(pc(x.v)+' of your pay'+(x.s?' · '+x.s:''))+'</span></span><b class="a">−'+esc(sh(x.v))+'</b></div>').join('')+
+   (un?'<div class="rw" style="cursor:default">'+tile('in',36)+'<span class="t"><b>Friends paid you back</b><span>not linked to one purchase</span></span><b class="a" style="color:'+K.PO+'">+'+esc(sh(un))+'</b></div>':'')+
+   '<div class="sp" style="padding-top:12px;border-top:1px solid var(--ln)"><b>'+(left<0?'Spent more than came in':R.cur?'Not spent yet':'Left at the end')+'</b><b class="num" style="font-size:20px;color:'+(left<0?K.NG:K.FG)+'">'+esc(sh(Math.abs(left)))+'</b></div></div>';
+}
+// Places without a category: pick once, every past and future visit follows
+function triCard(){
+  const g={},from=cStart(mkOf(Date.now())-2);for(const t of live())if(t.type==='expense'&&t.merchant&&(t.category||UNC)===UNC&&t.ts>=from){const o=g[t.merchant]||(g[t.merchant]={n:0,v:0});o.n++;o.v+=t.amount}
+  const l=Object.entries(g).sort((a,b)=>b[1].v-a[1].v);if(!l.length)return '';
+  return '<div class="cd g0 tri"><div class="sp">'+eb('What are these?')+'<span class="small mute" style="font-size:12px">'+l.length+(l.length>1?' places':' place')+'</span></div><span class="small mute" style="font-size:12px;margin:2px 0 6px">Pick a category once. I will use it for every past and future visit.</span>'+
+   l.slice(0,3).map(([m,o],i)=>'<div class="rw'+(i?'':' f')+'" style="cursor:default"><span class="t"><b>'+esc(m)+'</b><span>'+o.n+'× · '+esc(sh(o.v))+'</span></span><select class="chip" data-tri="'+esc(m)+'" aria-label="Category for '+esc(m)+'"><option value="">Choose</option>'+CAT_E.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></div>').join('')+'</div>'}
+document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-tri]');if(!s||!s.value||!db)return;const m=s.dataset.tri;try{await docL('rules','r_'+key(m.toLowerCase())).set({merchant:m,category:s.value})}catch(err){}});
 
 // ===== Gold bars and stocks
 let goldP=null;
@@ -1866,7 +1934,7 @@ function show(){
 addEventListener('hashchange',show);show();
 
 function renderAll(){
-  mapAcc();applyReimb();for(const f of [renderHome,renderTrends,renderLedger,renderBudget,renderPay,renderWealth,renderGoals,renderGoal]){try{f()}catch(e){console.error(f.name,e)}}
+  mapAcc();applyReimb();cycTick();for(const f of [renderHome,renderTrends,renderLedger,renderBudget,renderPay,renderWealth,renderGoals,renderGoal]){try{f()}catch(e){console.error(f.name,e)}}
   for(const id of ['qaAcc','qaTo']){const s=$(id);if(document.activeElement!==s){const v=s.value;s.innerHTML=accOpts(v,id==='qaTo'?'Not my account':'No account');s.value=v}}
   if(!$('qaAcc').value&&!$('addSheet').classList.contains('on')){const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');if(d)$('qaAcc').value=d.id}
   if(batch.length&&!document.querySelector('#batch :focus')){batch=classify(batch.map(r=>r.skip?r:{...r}));renderBatch()}
@@ -1891,7 +1959,7 @@ renderAll();
   sub(P()+'/lists/accounts',s=>{acc=new Map();s.docs.forEach(d=>acc.set(d.id,{...d.data(),id:d.id}));setTimeout(goldAuto,0)});
   sub(P()+'/lists/budgets',s=>{bud=new Map();s.docs.forEach(d=>{const v=d.data();bud.set(d.id,{...v,category:fixC(v.category),id:d.id})})});
   sub(P()+'/lists/goals',s=>{goals=new Map();s.docs.forEach(d=>goals.set(d.id,{...d.data(),id:d.id}))});
-  sub(P()+'/lists/rules',s=>{rules=new Map();s.docs.forEach(d=>{const v=d.data();rules.set(d.id,{...v,category:fixC(v.category)})})});
+  sub(P()+'/lists/rules',s=>{rules=new Map();s.docs.forEach(d=>{const v=d.data();rules.set(d.id,{...v,category:fixC(v.category)})});for(const [id,t] of tx)tx.set(id,fixT(t))});
   let first=true;
   db.collection(P()+'/lists/settings').onSnapshot(snap=>{
     const g=snap.docs.find(d=>d.id==='gmail');if(g)gset={...g.data()};gmIdle();const gd=snap.docs.find(d=>d.id==='gold');if(gd){goldS={...gd.data()};renderWealth();goldAuto()}const pl=snap.docs.find(d=>d.id==='plan');planS=pl?{...pl.data()}:{};renderAll();
