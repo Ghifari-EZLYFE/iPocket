@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>iPocket</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#14382B">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="iPocket"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--fg:#14382B;--bg:#E3DCD0;--cd:#F5F1E8;--ln:#D3CBBA;--mu:#5B655E;--mud:#B9C7BE;--lime:#E0A526;--tan:#8C5A2E;--ng:#A8402A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17201B;font:15px/1.45 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.bar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--fg);z-index:2}
+main{max-width:440px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+h1{font:600 36px/1.1 "Playfair Display",Georgia,serif;color:var(--fg);margin:0 6px}.sub{margin:-6px 6px 4px;color:var(--mu)}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:24px;padding:18px}.dk{background:var(--fg);color:#F5F1E8;border:0;padding:22px}
+.eb{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--tan)}.dk .eb{color:#E3C08A}
+.n{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700}.big{font-size:44px;line-height:1.1;margin:8px 0 4px;letter-spacing:-.02em}
+.dk p{margin:0;color:var(--mud);font-size:14px}.sp{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tr{height:8px;border-radius:4px;background:#E4DED0;overflow:hidden;margin-top:8px}.tr i{display:block;height:100%;border-radius:4px;background:var(--fg)}.dk .tr{height:12px;border-radius:6px;background:#2C5A48;margin-top:14px}.dk .tr i{background:var(--lime)}
+.it{padding:13px 0;border-top:1px solid var(--ln)}.it:first-of-type{border-top:0;padding-top:12px}.it:last-child{padding-bottom:0}.it b{font-weight:600}.m{font-size:12.5px;color:var(--mu)}.ov{color:var(--ng)}
+.ft{text-align:center;font-size:12.5px;color:var(--mu);margin:6px 0}
+</style></head><body><div class="bar"></div><main id="m"><h1>iPocket</h1><p class="sub">Opening…</p></main>
+<script>
+(function(){
+  const q=new URLSearchParams(location.hash.slice(1)),u=q.get('u')||'',k=q.get('k')||'',m=document.getElementById('m'),CK='ip_view_'+k.slice(0,8);
+  const url=location.hostname==='localhost'?'http://localhost:8765':/^[\w-]{20,}$/.test(u)?'https://script.google.com/macros/s/'+u+'/exec':'';
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const sh=n=>{const a=Math.abs(n);return a>=1e6?'Rp '+(a/1e6).toFixed(1).replace('.',',')+' jt':a>=1e3?'Rp '+Math.round(a/1e3)+' rb':'Rp '+Math.round(a)};
+  const d=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}).replace('Sept','Sep');
+  const bar=(p,c)=>'<div class="tr"><i style="width:'+Math.max(0,Math.min(100,p)).toFixed(1)+'%'+(c?';background:'+c:'')+'"></i></div>';
+  const say=t=>{m.innerHTML='<h1>iPocket</h1><p class="sub">'+esc(t)+'</p>'};
+  function draw(x,old){
+    const L=x.limit>0,rem=x.limit-x.spent,df=x.lastSame>0?Math.round((x.spent-x.lastSame)/x.lastSame*100):null;
+    const lim=x.cats.filter(c=>c.l).sort((a,b)=>b.s/b.l-a.s/a.l),mx=Math.max(1,...x.cats.map(c=>c.s));
+    m.innerHTML='<h1>Ghifari\u2019s spending</h1><p class="sub">'+esc(d(x.s)+' – '+d(x.e-1)+' · '+x.left+(x.left===1?' day':' days')+' to go')+'</p>'+
+     '<section class="cd dk"><span class="eb">'+(L?(rem<0?'Over the limits':'Left of the limits'):'Spent so far')+'</span><div class="n big">'+esc(sh(L?rem:x.spent))+'</div><p>'+esc((L?'Spent '+sh(x.spent)+' of '+sh(x.limit)+'. ':'')+(df===null?'':df===0?'Same as this point last time.':Math.abs(df)+'% '+(df<0?'less':'more')+' than this point last time.'))+'</p>'+(L?bar(x.spent/x.limit*100,rem<0?'#E58F7E':''):'')+'</section>'+
+     (lim.length?'<section class="cd"><span class="eb">Limits</span>'+lim.map(c=>{const o=c.s>c.l;return '<div class="it"><div class="sp"><b>'+esc(c.c)+'</b><span class="n'+(o?' ov':'')+'">'+esc(sh(c.l-c.s)+(o?' over':' left'))+'</span></div><span class="m">'+esc(sh(c.s)+' of '+sh(c.l))+'</span>'+bar(c.s/c.l*100,c.s/c.l>=.85?'#A8402A':'')+'</div>'}).join('')+'</section>':'')+
+     '<section class="cd"><span class="eb">Where it went</span>'+(x.cats.filter(c=>c.s>0).map(c=>'<div class="it"><div class="sp"><b>'+esc(c.c)+'</b><span class="n">'+esc(sh(c.s))+'</span></div>'+bar(c.s/mx*100,'#D49A2A')+'</div>').join('')||'<div class="it m">Nothing yet.</div>')+(x.last?'<div class="it m">The whole period before this one: '+esc(sh(x.last))+'</div>':'')+'</section>'+
+     (x.goals&&x.goals.length?'<section class="cd"><span class="eb">Saving for</span>'+x.goals.map(g=>'<div class="it"><div class="sp"><b>'+esc(g.n)+'</b><span class="n">'+(+g.p||0)+'%</span></div>'+bar(+g.p||0,'#2E8B62')+'</div>').join('')+'</section>':'')+
+     '<p class="ft">Updated '+esc(new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+(old?' · offline, showing the last copy':'')+'<br>View only</p>'}
+  let c=null;try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
+  async function go(){if(!url||!k){say('This link is incomplete. Ask for it again.');return}
+    try{const r=await fetch(url,{method:'POST',body:JSON.stringify({key:k,action:'view'}),redirect:'follow'}),j=await r.json();
+      if(j.error==='bad_key'){try{localStorage.removeItem(CK)}catch(e){}c=null;say('This link is no longer active.');return}
+      if(!j.summary){say('Nothing to show yet. Check back a little later.');return}
+      c=j.summary;try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}draw(c)}
+    catch(e){if(c)draw(c,true);else say('Could not load. Check your connection and try again.')}}
+  if(c)draw(c);go();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')go()});
+})();
+</script></body></html>

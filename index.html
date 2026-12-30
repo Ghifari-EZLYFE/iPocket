@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261230081318"</script>
-<script src="standalone.js?v=20261230081318"></script>
+<script>window.__ipBuild="20261230082304"</script>
+<script src="standalone.js?v=20261230082304"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -211,7 +211,7 @@ pre.sc{background:var(--card);padding:10px 12px;font:13.5px/1.5 ui-monospace,Men
 <main class="view col" id="v-import">
 <div class="pt"><h1>Bring in more</h1><span class="sub">Gmail, your notes, and the Shortcuts set-up.</span><div class="acts"><a href="#dashboard" class="ibtn" aria-label="Back to Today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14382B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div></div>
 <div class="wrap">
-<div class="cd ipc" style="margin:0 0 14px">
+<div id="shareRoot"></div><div class="cd ipc" style="margin:0 0 14px">
 <span class="eb">Your iPocket</span>
 <span class="small mute" id="ipInfo">Data lives in your own Google Sheet.</span>
 <div class="row"><button type="button" id="ipChange">Change connection</button><button type="button" id="ipBackup">Download a backup</button></div>
@@ -1811,6 +1811,41 @@ function invCard(){
   return h;
 }
 
+// ===== Viewer link (standalone only): a summary without salary, balances or single transactions
+let shareS={},shSum=null,shT=null;
+function shareSummary(){
+  const cm=mkOf(Date.now()),mt=monthTx(cm),pv=monthTx(cm-1),by={},bm={};
+  for(const t of mt)if(t.type==='expense'){const c=t.category||UNC;by[c]=(by[c]||0)+ea(t)}
+  for(const b of bud.values())if(b.limit>0)bm[b.category]=b.limit;
+  const s=cStart(cm),e=cStart(cm+1),ps=cStart(cm-1),el=dDiff(s,Date.now());
+  const cats=[...new Set([...Object.keys(bm),...Object.keys(by)])].map(c=>({c,s:Math.round(by[c]||0),l:bm[c]||0})).filter(x=>x.s>0||x.l).sort((a,b)=>b.s-a.s);
+  return{v:1,s,e,word:W(),days:dDiff(s,e),left:cLeft(),spent:Math.round(netOut(mt)),limit:Math.round(budTotal()),last:Math.round(netOut(pv)),lastSame:Math.round(netOut(pv.filter(t=>dDiff(ps,t.ts)<=el))),cats,
+    goals:shareS.goals===false?[]:allGoals().map(g=>({n:g.virt?'Gold installment':g.name,p:Math.round(gPct(g))}))}}
+function sharePush(now){if(!window.__standalone||!shareS.k||!loaded||!db||!navigator.onLine)return;clearTimeout(shT);
+  shT=setTimeout(async()=>{if(!shareS.k)return;const x=shareSummary(),sig=JSON.stringify(x);if(shSum&&shSum.sig===sig&&Date.now()-shSum.at<36e5)return;
+    shSum={sig,at:Date.now()};try{await docL('share','summary').set({...x,at:Date.now()})}catch(e){}},now?0:3000)}
+const shareLink=()=>{const c=window.__ipCfg&&window.__ipCfg(),m=c&&String(c.url).match(/\/macros\/s\/([\w-]+)\/exec/);return new URL('view.html',location.href.split(/[?#]/)[0]).href+'#u='+(m?m[1]:'test')+'&k='+shareS.k};
+let shMsg='';
+function renderShare(){const el=$('shareRoot');if(!el)return;if(!window.__standalone){el.innerHTML='';return}
+  const on=!!shareS.k;
+  el.innerHTML='<div class="cd" style="margin:0 0 14px"><span class="eb">Share a summary</span><span class="small mute">'+(on?'The viewer link is on. It updates each time you open iPocket.':'Give someone a link that only shows a summary. They cannot change anything.')+'</span>'+
+   '<div class="small" style="margin-top:10px;line-height:1.55"><b>They see:</b> spending by category, what is left of your limits'+(shareS.goals===false?'':', savings progress in %')+'.<br><b>They never get:</b> your salary, balances, what your gold and stocks are worth, or single transactions.</div>'+
+   (on?'<div class="row" style="margin-top:12px"><button type="button" class="chip'+(shareS.goals===false?'':' on')+'" data-shgoals style="min-height:38px">'+(shareS.goals===false?'Savings goals hidden':'Savings goals shown')+'</button></div><button type="button" class="go wide" data-shsend style="margin-top:12px">Send the link</button><div class="row" style="margin-top:8px"><button type="button" data-shsee>See what they see</button><button type="button" data-shoff>'+(shOffAsk?'Tap again to stop':'Stop sharing')+'</button></div><span class="small mute" style="font-size:12px;margin-top:8px">Anyone with this link can open it, so send it only to the person you mean.</span>'
+      :'<button type="button" class="go wide" data-shon style="margin-top:12px">Create a viewer link</button>')+
+   '<p class="small mute" style="margin:8px 0 0" aria-live="polite">'+esc(shMsg)+'</p></div>'}
+let shOffAsk=false;
+document.addEventListener('click',async e=>{const T=e.target;if(!T.closest)return;
+  if(T.closest('[data-shon]')){const a=new Uint8Array(24);crypto.getRandomValues(a);const k=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');shMsg='Setting up…';shareS={k,goals:true};shSum=null;renderShare();
+    await docL('share','key').set({k,goals:true,at:Date.now()});sharePush(true);
+    for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,700));if(!window.__ipQueue())break}
+    try{let r=null;for(let i=0;i<6;i++){r=await window.__gas('view',{key:k});if(r&&r.summary)break;await new Promise(z=>setTimeout(z,1500))}shMsg=r&&r.summary?'Ready. Send the link when you like.':'Almost there. Try again in a moment.'}catch(err){shMsg=err.code==='bad_key'?'The script in your Google Sheet needs its update before this link works.':'Could not reach your Google Sheet. Try again when you are online.'}renderShare();return}
+  if(T.closest('[data-shgoals]')){const g=shareS.goals===false;shareS={...shareS,goals:g};renderShare();await docL('share','key').set({...shareS,at:Date.now()});sharePush(true);return}
+  if(T.closest('[data-shsend]')){const url=shareLink();try{if(navigator.share)await navigator.share({title:'iPocket',url});else{await navigator.clipboard.writeText(url);shMsg='Link copied.';renderShare()}}catch(err){if(err&&err.name!=='AbortError'){shMsg='Could not share. Try again.';renderShare()}}return}
+  if(T.closest('[data-shsee]')){window.open(shareLink(),'_blank','noopener');return}
+  if(T.closest('[data-shoff]')){if(!shOffAsk){shOffAsk=true;renderShare();setTimeout(()=>{if(shOffAsk){shOffAsk=false;renderShare()}},4000);return}
+    shOffAsk=false;clearTimeout(shT);shareS={};shSum=null;shMsg='Stopped. The old link no longer works.';renderShare();await docL('share','key').delete();await docL('share','summary').delete()}
+});
+
 setQaType('expense');
 
 // Edit sheet
@@ -1944,7 +1979,7 @@ function show(){
 addEventListener('hashchange',show);show();
 
 function renderAll(){
-  mapAcc();planCount();applyReimb();cycTick();for(const f of [renderHome,renderTrends,renderLedger,renderBudget,renderPay,renderWealth,renderGoals,renderGoal]){try{f()}catch(e){console.error(f.name,e)}}
+  mapAcc();planCount();applyReimb();cycTick();for(const f of [renderHome,renderTrends,renderLedger,renderBudget,renderPay,renderWealth,renderGoals,renderGoal]){try{f()}catch(e){console.error(f.name,e)}}renderShare();sharePush();
   for(const id of ['qaAcc','qaTo']){const s=$(id);if(document.activeElement!==s){const v=s.value;s.innerHTML=accOpts(v,id==='qaTo'?'Not my account':'No account');s.value=v}}
   if(!$('qaAcc').value&&!$('addSheet').classList.contains('on')){const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');if(d)$('qaAcc').value=d.id}
   if(batch.length&&!document.querySelector('#batch :focus')){batch=classify(batch.map(r=>r.skip?r:{...r}));renderBatch()}
@@ -1969,6 +2004,7 @@ renderAll();
   sub(P()+'/lists/accounts',s=>{acc=new Map();s.docs.forEach(d=>acc.set(d.id,{...d.data(),id:d.id}));setTimeout(goldAuto,0)});
   sub(P()+'/lists/budgets',s=>{bud=new Map();s.docs.forEach(d=>{const v=d.data();bud.set(d.id,{...v,category:fixC(v.category),id:d.id})})});
   sub(P()+'/lists/goals',s=>{goals=new Map();s.docs.forEach(d=>goals.set(d.id,{...d.data(),id:d.id}))});
+  if(window.__standalone)sub(P()+'/lists/share',s=>{let k={};s.docs.forEach(d=>{if(d.id==='key')k=d.data()});shareS=k;renderShare()});
   sub(P()+'/lists/rules',s=>{rules=new Map();s.docs.forEach(d=>{const v=d.data();rules.set(d.id,{...v,category:fixC(v.category)})});for(const [id,t] of tx)tx.set(id,fixT(t))});
   let first=true;
   db.collection(P()+'/lists/settings').onSnapshot(snap=>{
