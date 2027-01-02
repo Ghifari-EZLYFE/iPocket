@@ -1,0 +1,253 @@
+// iPocket: statement reader and timed Gmail sync. Goes next to Code.gs.
+// The monthly Mandiri statement, still locked with its password. Only this sender, only the PDF.
+function stmtPdf_(id) {
+  const m = Gmail.Users.Messages.get('me', id, { format: 'full' });
+  const from = ((m.payload.headers || []).filter(h => h.name.toLowerCase() === 'from')[0] || {}).value || '';
+  if (!/(^|<)consolidatedstatement@bankmandiri\.co\.id>?\s*$/i.test(from)) return { error: 'not_a_statement' };
+  let part = null; (function f(p) { if (!part && /\.pdf$/i.test(p.filename || '') && p.body && (p.body.attachmentId || p.body.data)) part = p; (p.parts || []).forEach(f); })(m.payload);
+  if (!part) return { error: 'no_pdf' };
+  const d = part.body.data || Gmail.Users.Messages.Attachments.get('me', id, part.body.attachmentId).data;
+  return { pdf: Utilities.base64Encode(bytes_(d)) };
+}
+
+// ---- Runs on a timer, so new bank emails are already in when you open iPocket.
+// Reads only the bank senders below and saves the transaction, never the email itself.
+function autoSync() {
+  const docs = {}; readAll_().forEach(x => { docs[x.path] = x.data; });
+  const r = IP.run(docs);
+  // look once more right before saving, so nothing you just edited is overwritten
+  const now = {}; readAll_().forEach(x => { now[x.path] = 1; });
+  const ops = r.ops.filter(o => o.op === 'update' || !now[o.path]);
+  if (ops.length) write_(ops);
+  console.log(r.added + ' new, ' + r.checked + ' emails read');
+}
+
+const IP = (function () {
+const HIDE=false;let tx=new Map(),acc=new Map(),rules=new Map(),ops=[];
+const docT=id=>({set:d=>{ops.push({op:'set',path:'data/users/me/'+id,data:d})}});
+const CAT_E=['Food & drink','Groceries','Transport','Shopping','Bills & utilities','Health','Entertainment','Education','Family','Housing','Travel','Fees','Sent to others','Other'];
+const CAT_I=['Salary','Reimbursement','From others','Interest','Refund','Gift','Other income'];
+const OLDC={'Makan & minum':'Food & drink','Belanja harian':'Groceries','Transportasi':'Transport','Belanja':'Shopping','Tagihan':'Bills & utilities','Kesehatan':'Health','Hiburan':'Entertainment','Pendidikan':'Education','Keluarga':'Family','Tempat tinggal':'Housing','Liburan':'Travel','Biaya admin':'Fees','Lainnya':'Other','Gaji':'Salary','Bunga':'Interest','Hadiah':'Gift','Pemasukan lain':'Other income','Belum dikategorikan':'Uncategorized'};
+const OLDM={'Antar Rekening Sendiri':'Between Own Accounts','Pencairan Deposito':'Deposit Withdrawal','Penempatan Deposito':'Deposit Placement','Bayar Kartu Kredit':'Credit Card Payment'};
+const fixC=c=>OLDC[c]||c,fixT=v=>{const o={...v,category:fixC(v.category),merchant:OLDM[v.merchant]||v.merchant};
+  if(o.type==='income'&&o.category==='Other income'&&fromPerson(o))o.category='From others';
+  if(o.type==='expense'&&o.merchant&&(!o.category||o.category==='Uncategorized')){
+    try{const ru=typeof rules!=='undefined'&&rules.get('r_'+key(o.merchant.toLowerCase()));
+      const c=(ru&&ru.category)||normMer(o.merchant).cat;if(c)o.category=c}catch(e){}}
+  return o};
+const CAT_T=['Transfer','Top-up'];
+const UNC='Uncategorized';
+const SRC={bca:'BCA',livin:"Livin' Mandiri",mcc:'Mandiri Credit Card',krom:'Krom',gopay:'GoPay',dana:'DANA',ovo:'OVO',gmail:'Gmail',shot:'Screenshot',manual:'Manual',other:'Other'};
+const BANKSRC=['bca','livin','mcc','krom','gopay','dana','ovo'];
+const KIND={bank:'Bank',ewallet:'E-wallet',cash:'Cash',invest:'Investment',bar:'Gold bars',stock:'Stocks',credit:'Credit card / paylater'};
+const PRESETS=[['BCA','bank','bca'],["Livin' Mandiri",'bank','livin'],['Mandiri Credit Card','credit','mcc'],['Krom','bank','krom'],['GoPay','ewallet','gopay'],['DANA','ewallet','dana'],['OVO','ewallet','ovo'],['BSI Cicilan Emas','invest',''],['Gold bar (UBS)','bar','','ubs'],['Gold bar (BSI)','bar','','bsi'],['Stocks','stock',''],['Cash','cash','']];
+const GM={'noreply.livin@bankmandiri.co.id':'livin','noreply@krom.id':'krom','pasporbca@klikbca.com':'bca','bca@bca.co.id':'bcaj'};
+const MER=[[/starbucks|sbux/i,'Starbucks','Food & drink'],[/kopi kenangan/i,'Kopi Kenangan','Food & drink'],[/gofood/i,'GoFood','Food & drink'],[/grab\s*food|grabfood/i,'GrabFood','Food & drink'],[/grab\s*mart/i,'GrabMart','Groceries'],[/\bgrab\b/i,'Grab','Transport'],[/gojek|goride|gocar/i,'Gojek','Transport'],[/tokopedia/i,'Tokopedia','Shopping'],[/spaylater|shopee ?paylater/i,'SPayLater','Shopping'],[/shopee/i,'Shopee','Shopping'],[/\bidm\b|indomaret/i,'Indomaret','Groceries'],[/alfamart|alfamidi/i,'Alfamart','Groceries'],[/\bpln\b|token listrik/i,'PLN','Bills & utilities'],[/telkomsel|indihome|\bxl\b|by\.u/i,'Telkomsel','Bills & utilities'],[/\bkfc\b/i,'KFC','Food & drink'],[/mcdonald|\bmcd\b/i,"McDonald's",'Food & drink'],[/tous les jours/i,'Tous Les Jours','Food & drink'],[/\bbca\b/i,'BCA',null],[/\bkrom\b/i,'Krom',null],[/\blivin\b/i,"Livin'",null]];
+const KWCAT=[
+[/(jumpstart|yamijau|merame|smiljan|idroc|daribu|cecemuwe|hayati specialty|space coffee|arah coffee|cold moo|sourdjo|butterhalf|alchemist|barcelona the glass|fukudon|gyu ?kaku|chadol|plossa|hakata|winglok|sambal bakar|sambal|soto|taichan|dawet|ubi cilembu|snack box|foodhall|yamijau|grandma beer|beer|tous les jours|sabana|roscik|kantin|ketoprak|bakso|mie ayam|warteg|sate)/i,'Food & drink'],
+[/(lapakgaming|artatix|steam|game|voucher|\bnav\b|karaoke)/i,'Entertainment'],
+[/(red ?tag|anta sports|salomon|uniqlo|cherrymerch|focuzfoto|coach|zara|h&m|burp hair|gigs barbagroom|sayang anabul|barbershop)/i,'Shopping'],
+[/(airin|klinik|satu dental|dental|optima med|apotek)/i,'Health'],
+[/(total buah|toko sayur|buah|ranch market|familymart|toko kelontong|toko aki|lilim bunga|algo|alfamidi|midi\b|circle ?k|oleh.?oleh|kelontong)/i,'Groceries'],
+[/(laundry|kucek)/i,'Housing'],
+[/(massage|\bspa\b|holistic|refleksi|pijat|physio)/i,'Health'],
+[/(grooming|shampoo lounge|barber|salon)/i,'Shopping'],
+[/(ticketing|speedboat|kolam renang|museum|taman|wisata|rumah atsiri)/i,'Entertainment'],
+[/(\bubi\b|smbal|jajan|siomay|batagor|cimol|es doger|es kelapa|\bjus\b|superjus|gelato|donut|solaria|subway|bakmi|biji ?kopling|roastery|espresso|kopitiam|restaurant|barkop|\bsop\b|sourdough|fresh batch|pempek|dimsum|rawon|pecel|gudeg|nasgor|angkringan|catering|bistro)/i,'Food & drink'],
+[/(telkomsel|mytelkomsel)/i,'Bills & utilities'],
+[/(redbus|access by kai|ready room|reddoorz|airbnb|agoda|traveloka)/i,'Travel'],
+[/(spbu|pertamina|hexa mitra)/i,'Transport'],
+[/(masj|masjid|infaq|zakat|donasi)/i,'Family'],
+[/(traveloka|agoda|airbnb|redbus|tiket\.com|reddoorz|hotel|booking\.com)/i,'Travel'],[/(stamp duty)/i,'Fees'],[/\b(biaya|admin fee|adm\b|card charge|statement chrge|notification charge|materai)/i,'Fees'],[/\b(sports|salomon|uniqlo|zara|h&m|store|shop|official|merch|cherrymerch)\b/i,'Shopping'],[/\b(rm|rumah makan|warung|warkop|soto|bakso|mie|nasi|ayam|sate|kopi|coffee|cafe|caf[eé]|resto|restaurant|bakery|martabak|padang|ketoprak|seblak|geprek|pizza|burger|ramen|sushi|kitchen|kedai|dapur|food|hakata|chicken|bebek)\b/i,'Food & drink'],[/(transport|parkir|parking|\btol\b|pertamina|\bshell\b|spbu|\bkrl\b|\bmrt\b|transjakarta|\bkai\b|bluebird)/i,'Transport'],[/(supermarket|hypermart|superindo|lotte ?mart|ranch market|grand lucky|minimarket|farmers)/i,'Groceries'],[/(apotek|pharmacy|klinik|rumah sakit|\brs\b|hospital|guardian|watsons|kimia farma)/i,'Health'],[/(netflix|spotify|youtube|cinema|xxi|cgv|steam|playstation)/i,'Entertainment']];
+const BANKNAME={mcc:/kartu kredit|credit card/,bca:/\bbca\b/,livin:/livin|mandiri/,krom:/\bkrom\b/,gopay:/gopay/,dana:/\bdana\b/,ovo:/\bovo\b/};
+const BLOCK=/\b(otp|kode verifikasi|verification code|one[- ]time (?:code|password)|kata sandi|password)\b/i;
+const PAN=/\b(?:\d[ -]?){12,18}\d\b/g;
+const PROMO=/\b(promo|diskon|voucher|dapatkan|berlaku hingga|yuk|ayo|nikmati|penawaran)\b/i;
+const TXW=/berhasil|transaksi|transfer|qris|pembayaran|bayar|menerima|diterima|masuk|top ?up|debit|purchase|payment|received|paid|tarik tunai/i;
+const INC=/menerima|diterima|uang masuk|dana masuk|\bmasuk\b|transfer dari|received|credited|dikreditkan|\bbunga\b|interest|cashback|refund|dikembalikan|pengembalian dana|gaji/;
+const TRF=/top.?up|transfer|tarik tunai|withdrawal|pindah dana|kirim dana|mengirim dana/;
+const EXP=/pembayaran|\bbayar|payment|paid|purchase|debit|qris|belanja|pembelian|spent/;
+const NOISE=/berhasil|success|payment|pembayaran|transaksi|transaction|qris|\brp\b|ref|tanggal|date|paid|total|receipt|struk|saldo|sumber dana/i;
+const TERM="(?=\\s+(?:berhasil|pada|on|tgl|tanggal|ref|no|pakai|via|sebesar|senilai|with|dengan|using)\\b|\\s+\\d{1,2}[\\/:.-]\\d|\\s*[,.\\n]|\\s*$)";
+const P1=new RegExp("\\b(?:di|at|merchant:?)\\s+([A-Za-z0-9@][\\w&'.\\-@ ]{1,40}?)"+TERM,'i');
+const P2=new RegExp("\\b(?:ke|to)\\s+([A-Za-z0-9@][\\w&'.\\-@ ]{1,40}?)"+TERM,'i');
+const P3=new RegExp("\\b(?:dari|from)\\s+([A-Za-z0-9@][\\w&'.\\-@ ]{1,40}?)"+TERM,'i');
+const D1=/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/;
+const D2=/\b(\d{1,2})\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?\s+(\d{4})\b/i;
+const D3=/\b(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/i;
+const TM=/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/;
+const MON={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
+const REF=/(?:no\.?\s*ref(?:erensi)?|nomor referensi|ref(?:erence)?(?:\s*no)?|id transaksi|trx id)[\s.:#]*([A-Z0-9]{6,})/i;
+
+
+function calMk(ts){const d=new Date(ts);return d.getFullYear()*12+d.getMonth()}
+const mkShort=mk=>new Date(Math.floor(mk/12),mk%12,1).toLocaleDateString('en-GB',{month:'short'}).slice(0,3);
+const rp=n=>HIDE?'Rp ••••••':(n<0?'−':'')+'Rp '+Math.round(Math.abs(n)).toLocaleString('id-ID');
+const shortRp=n=>HIDE?'':n>=1e7?Math.round(n/1e6)+'jt':n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'jt':n>=1e3?Math.round(n/1e3)+'k':String(Math.round(n));
+const fnv=s=>{let h=0x811c9dc5;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')};
+const key=s=>fnv(s)+fnv('#'+s);
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const num=s=>{s=String(s).replace(/[.,]+$/,'');const m=s.match(/^(.*\d)([.,])(\d{1,2})$/);let i=s,d='';if(m){i=m[1];d=m[3]}return parseFloat(i.replace(/[.,]/g,'')+(d?'.'+d:''))||0};
+const parseAmt=s=>{const m=String(s||'').trim().toLowerCase().replace(/^rp\.?\s*/,'').match(/^([\d.,]+)\s*(rb|ribu|k|jt|juta|m)?$/);if(!m)return 0;const v=num(m[1]);return m[2]?v*(/j|m/.test(m[2])?1e6:1e3):v};
+const fmtT=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtD=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const localInput=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const sign=t=>t.type==='income'?'+':t.type==='expense'?'−':'';
+const live=()=>[...tx.values()].filter(t=>t.status!=='merged');
+
+function parseDate(s){
+  if(!s)return null;let y,mo,d,m;
+  if(m=s.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})/)){y=+m[1];mo=+m[2]-1;d=+m[3]}
+  else if(m=s.match(D1)){d=+m[1];mo=+m[2]-1;y=+m[3];if(y<100)y+=2000}
+  else if(m=s.match(D2)){d=+m[1];mo=MON[m[2].slice(0,3).toLowerCase()];y=+m[3]}
+  else if(m=s.match(D3)){mo=MON[m[1].slice(0,3).toLowerCase()];d=+m[2];y=+m[3]}
+  else return null;
+  if(!(mo>=0&&mo<12&&d>=1&&d<=31))return null;
+  const rest=s.replace(m[0],' '),t=rest.match(TM);let hh=12,mm=0;
+  if(t){hh=+t[1];mm=+t[2];if(/\bpm\b/i.test(rest)&&hh<12)hh+=12;if(/\bam\b/i.test(rest)&&hh===12)hh=0}
+  return{ts:new Date(y,mo,d,hh,mm).getTime(),hasTime:!!t};
+}
+function cleanMer(s){
+  if(!s)return null;
+  s=s.replace(/^qris[-\s]*/i,'').replace(/\s*-\s*ID\s*$/i,'').replace(/\s*[-•]\s*\d{6,}\s*$/,'').replace(/\s+(kota\s+)?(jakarta|bekasi|bogor|depok|tangerang|bandung|surabaya)\b.*$/i,'').replace(/\s+bank\s+\w+$/i,'').replace(/\s+\d{8,}$/,'').replace(/[,\s-]+$/,'').trim();
+  return s.slice(0,48)||null;
+}
+function normMer(m){
+  if(!m)return{name:null,cat:null};
+  for(const [re,name,cat] of MER)if(re.test(m))return{name,cat};
+  let cat=null;for(const [re,c] of KWCAT)if(re.test(m)){cat=c;break}
+  const n=m.replace(/\b(pt|tbk|cv)\b\.?/gi,'').replace(/\s+/g,' ').trim().toLowerCase().replace(/(^|[\s(\-])\S/g,c=>c.toUpperCase());
+  return{name:n||m,cat};
+}
+const fromPerson=r=>{const m=String(r.merchantRaw||r.merchant||'').trim();return !!m&&!/^(pt|cv|ud|yayasan|koperasi)\b|bank|livin|krom|bca|mandiri|gopay|dana\b|ovo|shopee|tokopedia|grab|gojek|interest|bunga|between own|unnamed/i.test(m)};
+function category(r,mcat){
+  const low=r.low||'';
+  if(r.type==='income')return /\bbunga\b|interest/.test(low)?'Interest':/reimburs|ganti uang|ganti makan|patungan|talang|split bill|\bganti\b/.test(low)?'Reimbursement':/refund|cashback|dikembalikan|pengembalian/.test(low)?'Refund':/gaji|salary|payroll/.test(low)?'Salary':fromPerson(r)?'From others':'Other income';
+  if(r.type==='transfer')return /top.?up|e-?wallet|e-?money/.test(low)?'Top-up':'Transfer';
+  if(r.type==='expense')return mcat||UNC;
+  return UNC;
+}
+function accFor(src,low){
+  let s=src;if(!BANKSRC.includes(s)){s=Object.keys(BANKNAME).find(k=>BANKNAME[k].test(low))||null}
+  if(!s)return null;
+  for(const a of acc.values())if((a.sources||[]).includes(s))return a.id;
+  return null;
+}
+function score(a,t){
+  if(Math.abs(a.amount-t.amount)>0.5)return 0;
+  const sameRef=a.ref&&t.ref&&a.ref===t.ref;let s=20;if(sameRef)s+=50;
+  const dt=Math.abs(a.ts-t.ts)/60000;
+  const sameDay=new Date(a.ts).toDateString()===new Date(t.ts).toDateString(),dOnly=a.tsSrc==='date'||t.tsSrc==='date';
+  if(dt<=10)s+=30;else if(sameDay&&dOnly)s+=25;else if(dt<=90)s+=15;else if(sameDay)s+=5;else if(!sameRef)return 0;
+  const ma=(a.merchant||'').toLowerCase(),mb=(t.merchant||'').toLowerCase();
+  if(ma&&ma===mb)s+=30;else if(ma&&mb&&ma.split(/\s+/).some(w=>w.length>2&&mb.includes(w)))s+=15;
+  if(a.type&&t.type&&a.type!==t.type)s-=30;
+  return Math.max(0,Math.min(s,100));
+}
+
+// Parse a bank email (sender-specific)
+function fromEmail(s,subject,body,dateIso,gid){
+  const t=(subject+' \n '+body).replace(/[|#*]+/g,' ').replace(/\s+/g,' ').trim(),low=t.toLowerCase();
+  if(BLOCK.test(t)&&!/berhasil/i.test(subject))return null;
+  const r={src:s,via:'gmail',gid,low,method:null,dir:null,ref:null,catHint:null};
+  let am,who,dt,tm;
+  const hm=t.match(/\b(?:Hai|Halo|Hello|Hi|Dear|Yth\.?(?:\s+Bapak\s*\/\s*Ibu)?)[,\s]+([A-Z][A-Z .']{4,60}?)\s*,/);
+  const holder=hm?hm[1].trim().toLowerCase():'';
+  const isSelf=n=>{n=String(n||'').replace(/\s*•.*$/,'').trim().toLowerCase();if(!holder||n.length<10)return false;let i=0;while(i<n.length&&i<holder.length&&n[i]===holder[i])i++;return i>=Math.min(18,holder.length,n.length)};
+  if(s==='livin'){
+    if(!/berhasil|diterima|masuk/i.test(subject)||/konversi|statement|promo/i.test(subject))return null;
+    am=(!/transfer/i.test(subject)&&t.match(/Total Transaksi\s*:?\s*(?:Rp|IDR)\.?\s*([\d.,]+)/i))||t.match(/(?:Nominal Transaksi|Jumlah Transfer|Nominal Top-?up|Nominal Pembayaran|Total Pembayaran|Jumlah|Nominal)\s*:?\s*(?:Rp|IDR)\.?\s*([\d.,]+)/i);
+    who=t.match(/(?:Penerima|Penyedia Jasa|Pengirim|Merchant)\s+(.+?)\s+Tanggal\b/i);
+    const d=t.match(/Tanggal\s+(\d{1,2}\s+\w+\s+\d{4})(?:\s+Jam\s+(\d{1,2}[:.]\d{2}))?/i);if(d){dt=d[1];tm=d[2]}
+    const rf=t.match(/(?:No\.?\s*Referensi|Nomor Referensi)\s+(\d{6,})/i);r.ref=rf?rf[1]:null;
+    if(/Sumber Dana\s+Kartu Kredit/i.test(t))r.src='mcc';
+    if(/kartu kredit/i.test(who?who[1]:'')){r.type='transfer';r.dir='out';r.catHint='Transfer';r.merchantRaw='Credit card payment';r.method='Bank transfer';r.toSrc='mcc'}
+    else if(/top-?up/i.test(subject)){r.type='transfer';r.dir='out';r.catHint='Top-up';r.method='Top-up';r.merchantRaw=/e-?money/i.test(subject)?'E-money top-up':null}
+    else if(/transfer/i.test(subject)){r.type=/masuk|diterima/i.test(subject)?'income':'transfer';r.dir='out';r.method='Bank transfer'}
+    else if(/masuk|diterima/i.test(subject)){r.type='income'}
+    else{r.type='expense';r.method=/qr/i.test(low)?'QRIS':null}
+  }else if(s==='krom'){
+    if(!/berhasil|masuk|diterima/i.test(subject))return null;
+    am=t.match(/(?:Jumlah|Saldo Awal)\s*:\s*(?:Rp|IDR)\.?\s*([\d.,]+)/i);
+    const d=t.match(/(?:Tanggal\s*&?\s*Waktu|Tanggal penarikan|Tanggal)\s*:\s*(\d{1,2}\s+\w+\s+\d{4}|\d{1,2}-\d{1,2}-\d{4}),?\s*(\d{1,2}[.:]\d{2})?/i);if(d){dt=d[1];tm=d[2]}
+    if(/deposito/i.test(subject)){r.type='transfer';r.catHint='Transfer';r.method='Deposit';
+      if(/pencairan|dicairkan/i.test(low)){r.dir='in';r.merchantRaw='Deposit withdrawal'}else{r.dir='out';r.merchantRaw='Deposit placement'}}
+    else if(/menerima dana|dana masuk|uang masuk|dana diterima/i.test(low)){r.type='income';who=t.match(/Dari\s*:\s*(.+?)\s*(?:•|\bKe\b|\bJumlah\b|\bMetode\b)/i)}
+    else if(/e-?wallet/i.test(low)){r.type='transfer';r.dir='out';r.catHint='Top-up';r.merchantRaw='E-wallet top-up';r.method='E-wallet'}
+    else if(/mengirim dana|transfer/i.test(low)){r.type='transfer';r.dir='out';r.method='Bank transfer';who=t.match(/\bKe\s*:\s*(.+?)\s*(?:•|\bMetode\b|\bJumlah\b)/i)}
+    else{r.type='expense';who=t.match(/(?:Merchant|Ke)\s*:\s*(.+?)\s*(?:•|\bJumlah\b|\bMetode\b)/i)}
+  }else if(s==='bca'){
+    if(!/informasi transaksi|pengembalian dana|transaksi/i.test(subject))return null;
+    if(/tidak berhasil|\bgagal\b/i.test(subject+' '+t)&&!/dikembalikan|pengembalian/i.test(t))return null;
+    if(/Nominal\s*:\s*(?!IDR|Rp)[A-Z]{3}\s/i.test(t))return null;
+    am=t.match(/(?:Nilai Transaksi|Nominal)\s*:\s*(?:IDR|Rp)\.?\s*([\d.,]+)/i);
+    who=t.match(/Merchant\s*:\s*(.+?)\s+(?:Transaksi|Negara|Nominal)\s*:/i);
+    const d=t.match(/(?:Waktu|Tanggal)\s*:\s*(\d{1,2}-\d{1,2}-\d{4})(?:\s+(\d{1,2}:\d{2}))?/i);if(d){dt=d[1];tm=d[2]}
+    r.method='Debit card';
+    if(/pengembalian|dikembalikan|tidak berhasil/i.test(low)){r.type='income';r.catHint='Refund'}else r.type='expense';
+  }else if(s==='bcaj'){
+    r.src='bca';
+    if(!/successful|berhasil|journal/i.test(subject+' '+t))return null;
+    const L='Status|Transaction Date|Transfer Type|Transaction Type|Source of Fund|BCA Virtual Account No\\.|Company/Product Name|Bill Total|Total Payment|Description|Reference No\\.|Payment to|Merchant Location|Acquirer|Merchant PAN|Terminal ID|Customer PAN|RRN|Amount|Phone No\\.|ATM Code|Beneficiary Name|Beneficiary Account(?: No\\.)?|Beneficiary Bank|Receiver Name|Receiver Bank|Destination Account|Transfer Amount|Fee|Total|News|Remark|Name|Please save';
+    const fld=n=>{const m=t.match(new RegExp('(?:^|\\s)(?:'+n+')\\s*:\\s*(.+?)\\s+(?:(?:'+L+')\\s*:|Please save|Note)','i'));return m?m[1].trim():null};
+    const ty=(fld('Transaction Type')||fld('Transfer Type')||subject).toLowerCase();
+    am=t.match(/(?:Total Payment|Transfer Amount|Amount|Bill Total|Total)\s*:\s*(?:IDR|Rp)\.?\s*([\d.,]+)/i);
+    const d=fld('Transaction Date');if(d){const m=d.match(/(\d{1,2}\s+\w+\s+\d{4})\s+(\d{1,2}:\d{2})/);if(m){dt=m[1];tm=m[2]}}
+    r.ref=fld('Reference No\\.');
+    if(/qris/.test(ty)){r.type='expense';r.method='QRIS';who=[0,fld('Payment to')]}
+    else if(/withdraw|tarik/.test(ty)){r.type='transfer';r.dir='out';r.catHint='Transfer';r.merchantRaw='Cash withdrawal';r.method='Cash'}
+    else if(/virtual account|payment|purchase|top.?up|bill/.test(ty)){r.type='expense';r.method='Bank transfer';who=[0,fld('Company/Product Name')||fld('Name')];if(/top.?up|gopay|ovo|dana|shopeepay/i.test(ty+' '+(who[1]||'')))r.type='transfer',r.dir='out',r.catHint='Top-up'}
+    else if(/transfer/.test(ty)){r.type='transfer';r.dir='out';r.method='Bank transfer';who=[0,fld('Beneficiary Name')||fld('Receiver Name')||fld('Name')]}
+    else{r.type='expense';who=[0,fld('Payment to')||fld('Name')]}
+  }
+  if(!am)return null;
+  r.amount=num(am[1]);if(!r.amount)return null;
+  {const nm=(s==='krom'?(t.match(/\bKe\s*:\s*[^•]+•\s*(\d{6,})/)||[])[1]:null)||(who&&who[1]?(String(who[1]).match(/(\d{6,})\s*$/)||[])[1]:null);if(nm)r.toNo=nm.slice(-4)}
+  if(who&&isSelf(who[1])&&(r.type==='income'||r.type==='transfer')){r.dir=r.type==='income'?'in':'out';r.type='transfer';r.catHint='Transfer';r.merchantRaw='Between own accounts'}
+  else if(r.type==='transfer'&&r.dir==='out'&&!r.catHint&&!r.toSrc&&r.method!=='Deposit'){r.type='expense';r.catHint='Sent to others'}
+  if(!r.merchantRaw)r.merchantRaw=cleanMer(who?who[1]:null);
+  const pd=dt?parseDate(dt+' '+(tm||'')):null;
+  if(pd){r.ts=pd.ts;r.tsSrc=pd.hasTime?'text':'date'}else{r.ts=Date.parse(dateIso)||Date.now();r.tsSrc='captured'}
+  r.raw=[subject,r.merchantRaw,rp(r.amount),dt&&(dt+' '+(tm||''))].filter(Boolean).join(' · ');
+  return r;
+}
+function finish(r,pool){
+  const nm=normMer(r.merchantRaw);r.merchant=nm.name;
+  const rule=r.merchant&&rules.get('r_'+key(r.merchant.toLowerCase()));
+  r.category=rule?rule.category:(r.catHint||category(r,nm.cat));
+  r.accountId=accFor(r.src,r.type==='transfer'&&r.toSrc?'':(r.low||''));
+  r.toAccountId=r.toSrc?accFor(r.toSrc,''):null;
+  let c=40;if(r.type)c+=15;if(r.merchant)c+=15;if(r.tsSrc==='text'||r.tsSrc==='captured')c+=10;else if(r.tsSrc==='date')c+=5;if(r.ref||r.gid)c+=10;if(r.category!==UNC)c+=10;
+  r.conf=Math.min(c,100);
+  r.id='tx_'+(r.gid?'gm_'+r.gid:key([r.src,r.ref||'',Math.round(r.amount*100),r.merchant||'',r.ref?'':(r.tsSrc==='import time'?r.low:Math.floor(r.ts/60000))].join('|')));
+  r.exact=tx.has(r.id)||pool.some(p=>p.id===r.id);
+  r.dupes=[...live(),...pool].filter(t=>t.id!==r.id).map(t=>({t,s:score(r,t)})).filter(x=>x.s>=50).sort((a,b)=>b.s-a.s);
+  r.status=r.exact?'exact':(r.dupes[0]&&r.dupes[0].s>=70)?'dupe':r.conf>=80?'auto':'review';
+  return r;
+}
+function classify(list){const pool=[];return list.map(r=>{if(r.skip)return r;finish(r,pool);if(['auto','review','dupe'].includes(r.status))pool.push(r);return r})}
+function saveTx(r){
+  const dup=r.status==='dupe'?r.dupes[0]:null;
+  return docT(r.id).set({kind:'tx',src:r.src,via:r.via||'paste',type:r.type||null,dir:r.dir||null,amount:r.amount,merchant:r.merchant||null,category:r.category,accountId:r.accountId||null,toAccountId:r.toAccountId||null,toNo:r.toNo||null,method:r.method||null,ref:r.ref||null,ts:r.ts,tsSrc:r.tsSrc,conf:r.conf,status:r.status==='auto'?'confirmed':'review',dupOf:dup?dup.t.id:null,dupScore:dup?dup.s:null,raw:String(r.raw||'').slice(0,400),note:'',at:Date.now()});
+}
+
+
+const senderKey=s=>{const m=String(s||'').toLowerCase().match(/[\w.+-]+@[\w.-]+/);return m?GM[m[0]]:null};
+function run(docs){
+  const B='data/users/me/',S=B+'lists/settings/gmail',g=docs[S]||{};ops=[];tx=new Map();acc=new Map();rules=new Map();
+  if(!g.lastSync)return{ops,added:0,checked:0};
+  for(const p in docs){const id=p.slice(p.lastIndexOf('/')+1);if(p.indexOf(B+'lists/accounts/')===0)acc.set(id,Object.assign({},docs[p],{id}));else if(p.indexOf(B+'lists/rules/')===0)rules.set(id,Object.assign({},docs[p],{category:fixC(docs[p].category)}))}
+  for(const p in docs)if(docs[p]&&docs[p].kind==='tx'){const id=p.slice(B.length);tx.set(id,fixT(Object.assign({},docs[p],{id})))}
+  const t0=Date.now(),d=new Date(g.lastSync-2*864e5),q='from:('+Object.keys(GM).join(' OR ')+') after:'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  const ign=new Set(g.ignored||[]),todo=gmailList_(q,250).ids.filter(i=>!tx.has('tx_gm_'+i)&&!ign.has(i)),items=[];let bad=0;
+  for(let i=0;i<todo.length;i+=40)for(const m of gmailGet_(todo.slice(i,i+40)).messages){
+    if(m.error){bad++;continue}
+    const s=senderKey(m.sender),x=s&&fromEmail(s,m.subject||'',m.body||'',m.date,m.id);if(x)items.push(x);else ign.add(m.id)}
+  items.sort((a,b)=>a.ts-b.ts);
+  classify(items).filter(r=>['auto','review','dupe'].indexOf(r.status)>=0).forEach(saveTx);
+  const added=ops.length;
+  // after a failed read, keep the old time so the next run looks again
+  if(!bad)ops.push({op:'update',path:S,data:{lastSync:t0,lastNew:added,ignored:[...ign].slice(-800)}});
+  return{ops,added,checked:todo.length}}
+return{run};
+})();
