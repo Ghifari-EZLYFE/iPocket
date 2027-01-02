@@ -3,15 +3,15 @@
  "url": "https://hrtagold.id/en/gold-price",
  "buy": 2128000,
  "base": 2258000,
- "date": "2027-01-01",
- "time": "9.24",
- "checked": "2027-01-01T09:54:04.602Z",
+ "date": "2027-01-02",
+ "time": "9.11",
+ "checked": "2027-01-02T02:52:34.993Z",
  "bsi": {
   "name": "BSI Gold",
   "src": "HRTA Gold",
   "url": "https://hrtagold.id/en/gold-price",
-  "date": "2027-01-01",
-  "time": "9.24",
+  "date": "2027-01-02",
+  "time": "9.11",
   "sizes": {
    "1": {
     "buy": 2128000,
@@ -87,7 +87,7 @@
   "name": "Galeri 24",
   "src": "Galeri 24 (Pegadaian)",
   "url": "https://galeri24.co.id/harga-emas",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "sizes": {
    "1": {
     "buy": 2181000,
@@ -139,7 +139,7 @@
   "name": "Antam",
   "src": "Galeri 24 (Pegadaian)",
   "url": "https://galeri24.co.id/harga-emas",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "sizes": {
    "1": {
     "buy": 2158000,
@@ -183,7 +183,7 @@
   "name": "UBS",
   "src": "Galeri 24 (Pegadaian)",
   "url": "https://galeri24.co.id/harga-emas",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "sizes": {
    "1": {
     "buy": 2158000,
