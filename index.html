@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex">
-<script>window.__ipBuild="20261230084746"</script>
-<script src="standalone.js?v=20261230084746"></script>
+<script>window.__ipBuild="20270102235253"</script>
+<script src="standalone.js?v=20270102235253"></script>
 <title>iPocket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -211,7 +211,7 @@ pre.sc{background:var(--card);padding:10px 12px;font:13.5px/1.5 ui-monospace,Men
 <main class="view col" id="v-import">
 <div class="pt"><h1>Bring in more</h1><span class="sub">Gmail, your notes, and the Shortcuts set-up.</span><div class="acts"><a href="#dashboard" class="ibtn" aria-label="Back to Today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14382B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div></div>
 <div class="wrap">
-<div id="shareRoot"></div><div class="cd ipc" style="margin:0 0 14px">
+<div id="stmtRoot"></div><div id="shareRoot"></div><div class="cd ipc" style="margin:0 0 14px">
 <span class="eb">Your iPocket</span>
 <span class="small mute" id="ipInfo">Data lives in your own Google Sheet.</span>
 <div class="row"><button type="button" id="ipChange">Change connection</button><button type="button" id="ipBackup">Download a backup</button></div>
@@ -1657,6 +1657,9 @@ function mkOf(ts){let mi=calMk(ts);if(!planOn())return mi;const v=+new Date(ts);
 const mkLabel=mk=>planOn()?dS(cStart(mk))+' – '+dS(cStart(mk+1)-1)+(calMk(Date.now())-mk>11?' '+Math.floor(mk/12):''):new Date(Math.floor(mk/12),mk%12,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 const mkBar=(mk,nb)=>{if(!planOn())return mkShort(mk);const d=new Date(cStart(mk));return nb>7?d.getDate()+'/'+(d.getMonth()+1):dS(+d)};
 const cLeft=()=>Math.max(1,dDiff(Date.now(),cStart(mkOf(Date.now())+1)));
+// Ask a few days ahead too: salary often lands early, and in December well before the 28th.
+function salEarly(c){if(c.pend)return false;const d=payDate(c.mi+1),n=Date.now(),lead=(c.mi+1)%12===11?10:3;return n>=d-lead*864e5&&n<d&&!salaryOf(c.mi+1)}
+const lastSal=()=>{let b=null;for(const t of live())if(isSalaryTx(t)&&(!b||t.ts>b.ts))b=t;return b&&(!planS.salary||b.amount<planS.salary*1.5)?b.amount:planS.salary||0};
 function payCycle(now){now=now||Date.now();const mi=mkOf(now),s=cStart(mi),e=cStart(mi+1),pend=mi===mkOf(Date.now())&&payDate(mi+1)<=Date.now()&&!salaryOf(mi+1);
   return{s,e,mi,pend,key:String(mi),daysLeft:Math.max(1,dDiff(now,e)),days:dDiff(s,e)}}
 // Runs before every redraw: when a new salary opens a new cycle, move the Journal and Plans along with it.
@@ -1702,7 +1705,8 @@ function payHero(){
   const sub=M.cyc.pend?(M.free<0?'You are '+sh(-M.free)+' past what is free, and your salary has not landed yet.':'That leaves '+sh(M.free)+' while you wait for your salary.'):M.free<0?'You are '+sh(-M.free)+' past what is free this pay cycle. Payday is '+longDay(M.cyc.e)+'.':'That leaves '+sh(M.free)+' until payday on '+longDay(M.cyc.e)+' ('+M.left+(M.left===1?' day':' days')+')'+(M.today?', after today\'s '+rp(M.today):'')+'.';
   $('hHero').innerHTML='<div class="sp">'+eb('You can spend today')+'<span class="bdg">'+badge+'</span></div><span class="big">'+esc(rp(M.safe))+'</span><span class="hs">'+esc(sub)+(M.unpaid?' '+esc(sh(M.unpaid)+' in fixed costs is still to go out, and is already set aside.'):'')+'</span>'+(P?'<span class="hs" style="margin-top:4px;color:'+(P.free<0?'#F2B8AA':'#BFE3CF')+'">'+esc('Last pay cycle ('+new Date(P.cyc.s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+new Date(P.cyc.e-864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'): '+(P.free<0?'went '+sh(-P.free)+' over.':'ended with '+sh(P.free)+' left.'))+'</span>':'')+'<div style="margin-top:6px">'+segbar(24,Math.round(used*24),M.free<0?'#E58F7E':K.LIME,K.SEGOFF)+'</div><div class="st3"><div><span class="lab">Today</span><span class="kv">'+esc(sh(M.today))+'</span></div><div><span class="lab">This pay cycle</span><span class="kv">'+esc(sh(M.spent))+'</span></div><div><span class="lab">Free to spend</span><span class="kv">'+esc(sh(Math.max(0,M.free)))+'</span></div></div>';
   // salary nudge
-  const n=$('hPay');if(n){const sk=M.cyc.key+':'+dkey(Date.now()),pd=M.cyc.pend?payDate(M.cyc.mi+1):M.cyc.s,show=(M.cyc.pend||!M.got&&Date.now()>=M.cyc.s)&&planS.skip!==sk&&planS.skip!==M.cyc.key;n.hidden=!show;if(show)n.innerHTML='<span>Payday was '+esc(longDay(pd))+'. Did your <b>'+esc(sh(planS.salary))+'</b> salary come in?</span><div style="display:flex;gap:6px;flex:none"><button type="button" class="chip" data-payskip style="min-height:38px">Not yet</button><a href="#dashboard" data-paylog>Log it</a></div>'}
+  const n=$('hPay');if(n&&document.activeElement?.id!=='salAmt'){const sk=M.cyc.key+':'+dkey(Date.now()),early=salEarly(M.cyc),pd=M.cyc.pend||early?payDate(M.cyc.mi+1):M.cyc.s,show=(early||M.cyc.pend||!M.got&&Date.now()>=M.cyc.s)&&planS.skip!==sk&&planS.skip!==M.cyc.key;n.hidden=!show;
+    if(show)n.innerHTML='<span>'+esc((early?'Payday is ':'Payday was ')+longDay(pd))+'. Did your salary come in?</span><div style="display:flex;gap:6px;flex:1 1 100%;align-items:center">'+(HIDE?'':'<label class="fld" style="min-height:44px;min-width:0"><span class="small mute">Rp</span><input id="salAmt" inputmode="numeric" aria-label="Salary amount" value="'+esc(Math.round(lastSal()).toLocaleString('id-ID'))+'" style="min-height:42px;min-width:0;width:100%;font-weight:700"></label>')+'<button type="button" class="chip" data-payskip style="min-height:44px;flex:none">Not yet</button><a href="#dashboard" data-paylog>Yes</a></div>'}
   {const x=dblHtml(),d2=$('hDbl');d2.hidden=!x;d2.innerHTML=x}
 }
 function dtiCard(M){
@@ -1747,8 +1751,8 @@ document.addEventListener('click',async e=>{
   const mk=T.closest('[data-paymark]');if(mk&&!mk.disabled){const k=payCycle().key,m={...(planS.marks||{})},l=new Set(m[k]||[]);l.has(mk.dataset.paymark)?l.delete(mk.dataset.paymark):l.add(mk.dataset.paymark);m[k]=[...l];await savePlan({...planS,marks:m});return}
   if(T.closest('[data-dbl]')){const one=T.closest('[data-dbl]').dataset.dbl==='1';await savePlan(one?{...planS,save:0}:{...planS,saveOk:planS.save});return}
   if(T.closest('[data-payskip]')){await savePlan({...planS,skip:payCycle().key+':'+dkey(Date.now())});return}
-  if(T.closest('[data-paylog]')){e.preventDefault();const c0=payCycle(),c={s:c0.pend?payDate(c0.mi+1):c0.s};if(!db||!myId)return;const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');
-    try{await docT('tx_m_'+rid()).set({kind:'tx',src:'manual',via:'manual',type:'income',dir:null,amount:planS.salary,merchant:'Salary '+new Date(c.s).toLocaleDateString('en-GB',{month:'short',year:'numeric'}),category:'Salary',accountId:d?d.id:null,toAccountId:null,method:null,ref:null,ts:c.s+9*36e5,tsSrc:'manual',conf:100,status:'confirmed',dupOf:null,dupScore:null,raw:'',note:'Logged from the payday reminder',at:Date.now()})}catch(err){}return}
+  if(T.closest('[data-paylog]')){e.preventDefault();const c0=payCycle(),early=salEarly(c0),c={s:c0.pend||early?payDate(c0.mi+1):c0.s},amt=($('salAmt')&&parseAmt($('salAmt').value))||lastSal();if(!db||!myId||!amt)return;document.activeElement?.blur?.();const d=[...acc.values()].find(a=>(a.sources||[]).includes('livin'))||[...acc.values()].find(a=>a.kind==='bank');
+    try{await docT('tx_m_'+rid()).set({kind:'tx',src:'manual',via:'manual',type:'income',dir:null,amount:amt,merchant:'Salary '+new Date(c.s).toLocaleDateString('en-GB',{month:'short',year:'numeric'}),category:'Salary',accountId:d?d.id:null,toAccountId:null,method:null,ref:null,ts:early?Date.now():c.s+9*36e5,tsSrc:'manual',conf:100,status:'confirmed',dupOf:null,dupScore:null,raw:'',note:'Logged from the payday reminder',at:Date.now()})}catch(err){}return}
 });
 
 // "Put aside" that is really the gold installment would be taken off twice
@@ -1852,6 +1856,100 @@ document.addEventListener('click',async e=>{const T=e.target;if(!T.closest)retur
     shOffAsk=false;shRun++;clearTimeout(shT);shareS={};shSum=null;shMsg='Stopped. The old link no longer works.';renderShare();await docL('share','key').delete();await docL('share','summary').delete()}
 });
 
+// ===== Mandiri e-statement: read on this phone, add money in that is missing, never twice
+const ST_PW='ip_pdfpw',ST_FROM='consolidatedstatement@bankmandiri.co.id',ST_DOC='data/users/me/lists/settings/stmt';
+const stPw=()=>{try{return localStorage.getItem(ST_PW)||''}catch(e){return ''}};
+const stDone=()=>((window.__ipStore&&window.__ipStore.get(ST_DOC))||{}).done||{};
+let stMsg='',stBusy=false,stLast=0,stOffAsk=false;
+let pdfLib=null;
+async function pdfJs(){if(!pdfLib){const m=await import(new URL('pdfjs/pdf.min.mjs',document.baseURI).href);m.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',document.baseURI).href;pdfLib=m}return pdfLib}
+// Lines of text, a few ways. The one whose totals match the bank's own totals is used.
+async function pdfLines(bytes,password){const L=await pdfJs(),doc=await L.getDocument({data:bytes,password,isEvalSupported:false}).promise;const pages=[];
+  for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();pages.push(c.items.filter(x=>x.str!=null))}
+  try{await doc.destroy()}catch(e){}
+  const byY=tol=>pages.map(it=>{const rows=[];for(const x of it){if(!x.str.trim())continue;const y=x.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<=tol);if(!r)rows.push(r={y,a:[]});r.a.push(x)}
+    return rows.sort((a,b)=>b.y-a.y).map(r=>r.a.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str.trim()).join(' ').replace(/\s+/g,' '))}).flat();
+  const flow=pages.map(it=>it.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').split('\n').map(s=>s.replace(/\s+/g,' ').trim())).flat();
+  return[byY(2),byY(4),flow,byY(1),byY(6)]}
+const stNum=s=>parseFloat(String(s).replace(/,/g,''));
+function parseStmt(lines){
+  const t=lines.join('\n'),p=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*s\/d\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i);if(!p)return null;
+  const yr=y=>+y<100?2000+ +y:+y,s=new Date(yr(p[3]),+p[2]-1,+p[1]),e=new Date(yr(p[6]),+p[5]-1,+p[4]);
+  const END=/([\d,]+\.\d\d)( D)? (-?[\d,]+\.\d\d)$/,rows=[];let buf='';
+  for(let ln of lines){ln=ln.replace(/\s+/g,' ').trim();if(!ln)continue;
+    if(/^\d\d\/\d\d \d\d\/\d\d\b/.test(ln))buf=ln;else if(buf)buf+=' '+ln;else continue;
+    const m=buf.match(END);if(m){const h=buf.match(/^(\d\d)\/(\d\d) \d\d\/\d\d ?(.*)$/),mo=+h[2]-1,d=new Date(mo===s.getMonth()?s.getFullYear():e.getFullYear(),mo,+h[1],12);rows.push({ts:+d,desc:h[3].slice(0,h[3].length-m[0].length).trim(),amt:stNum(m[1]),out:!!m[2],bal:stNum(m[3])});buf=''}
+    else if(buf.length>260)buf=''}
+  const one=t.replace(/\s+/g,' '),cr=one.match(/Total of Credit Transactions\s*:?\s*([\d,]+\.\d\d)/i),db=one.match(/Total of Debit Transactions\s*:?\s*([\d,]+\.\d\d)/i);
+  const sum2=o=>rows.filter(r=>r.out===o).reduce((a,r)=>a+r.amt,0);
+  const ok=!!cr&&!!db&&Math.abs(sum2(false)-stNum(cr[1]))<1&&Math.abs(sum2(true)-stNum(db[1]))<1;
+  return{s:+s,e:+e,rows,ok}}
+const BIC={JAGB:'Bank Jago',CENA:'BCA',BMRI:'Mandiri',BRIN:'BRI',BNIN:'BNI',BNIA:'CIMB Niaga',BUST:'Krom',BSMD:'BSI',BDIN:'Danamon',BBBA:'Permata',ARTG:'Bank Jago',SSPI:'SeaBank',BTAN:'BTN'};
+function stWho(desc){const d=desc.replace(/^MCM\s*InhouseTrf\s*-?\s*/i,'').replace(/^-+\s*/,'').trim();
+  const b=d.match(/^\d{8}([A-Z]{4})[A-Z0-9]{6,}/);if(b)return{name:BIC[b[1]]?'Transfer from '+BIC[b[1]]:'Transfer from another bank',bic:b[1],ref:d.slice(0,40)};
+  if(!d||/^[\d\s.\-]+$/.test(d)||/^UBP/.test(d))return{name:/^UBP/.test(d)?'Payment returned':'Transfer from someone'};
+  return{name:d.slice(0,48),said:true}}
+// Pair every credit on the statement with something already in the app, one to one
+function planStmt(st){
+  const mand=[...acc.values()].find(a=>(a.sources||[]).includes('livin')),mid=mand?mand.id:null,DAY=864e5;
+  const other=t=>t.accountId&&t.accountId!==mid&&acc.has(t.accountId)&&(acc.get(t.accountId).sources||[]).length>0;
+  const inc=live().filter(t=>t.type==='income'&&!other(t)&&(t.src!=='krom'&&t.src!=='bca')&&t.ts>st.s-16*DAY&&t.ts<st.e+16*DAY);
+  const own=live().filter(t=>t.type==='transfer'&&t.ts>st.s-3*DAY&&t.ts<st.e+3*DAY&&((t.accountId===mid&&t.dir==='in')||(t.toAccountId&&t.toAccountId===mid)||(t.src==='krom'&&t.dir!=='in'&&!/deposit|wallet/i.test((t.merchant||'')+' '+(t.method||'')))));
+  const cr=st.rows.filter(r=>!r.out&&r.amt>0).map(r=>({...r,...stWho(r.desc)})),used=new Set(),dd=(a,b)=>Math.round((day0(a)-day0(b))/DAY);
+  const take=(pool,f)=>{for(const r of cr){if(r.hit)continue;const c=pool.filter(t=>!used.has(t.id)&&f(r,t)).sort((a,b)=>Math.abs(a.ts-r.ts)-Math.abs(b.ts-r.ts))[0];if(c){r.hit=c;used.add(c.id)}}};
+  const same=(r,t)=>Math.abs(t.amount-r.amt)<=1,sal=r=>/gaji|salary|payroll/i.test(r.desc);
+  take(own,(r,t)=>same(r,t)&&Math.abs(dd(t.ts,r.ts))<=1);
+  take(inc,(r,t)=>same(r,t)&&Math.abs(dd(t.ts,r.ts))<=1);
+  take(inc,(r,t)=>same(r,t)&&(sal(r)&&isSalaryTx(t)?Math.abs(dd(t.ts,r.ts))<=15:t.ts>r.ts-4*DAY&&t.ts<r.ts+11*DAY));
+  take(inc,(r,t)=>sal(r)&&t.via==='manual'&&isSalaryTx(t)&&Math.abs(dd(t.ts,r.ts))<=15&&Math.abs(t.amount-r.amt)<=r.amt*.3);
+  const seen={},ops=[];let add=0,fix=0,look=0;
+  for(const r of cr){
+    if(r.hit){const t=r.hit;
+      // a salary logged with one tap gets the bank's own amount and day
+      if(t.type==='income'&&/payday reminder/.test(t.note||'')&&(Math.abs(t.amount-r.amt)>1||dd(t.ts,r.ts))){ops.push({op:'update',id:t.id,data:{amount:r.amt,ts:r.ts,note:'Logged from the payday reminder. Amount and day match your Mandiri statement.'}});fix++}
+      continue}
+    const k=[new Date(r.ts).toDateString(),r.desc,r.amt].join('|');seen[k]=(seen[k]||0)+1;
+    const id='tx_st_'+key(k+'|'+seen[k]);if(tx.has(id))continue;
+    const near=inc.find(t=>!used.has(t.id)&&Math.abs(dd(t.ts,r.ts))<=3&&Math.abs(t.amount-r.amt)<=r.amt*.05),ask=!!near||r.bic==='BUST';
+    const low=r.desc.toLowerCase(),nm=normMer(r.name),name=nm.name&&/^transfer from/i.test(r.name)?r.name:nm.name;
+    ops.push({op:'set',id,data:{kind:'tx',src:'livin',via:'statement',type:'income',dir:'in',amount:r.amt,merchant:name,category:category({type:'income',low,merchantRaw:r.name},null),accountId:mid,toAccountId:null,toNo:null,method:'Bank transfer',ref:r.ref||null,ts:r.ts,tsSrc:'date',conf:ask?60:90,status:ask?'review':'confirmed',dupOf:near?near.id:null,dupScore:near?60:null,raw:('Mandiri statement · '+r.desc).slice(0,300),note:'',at:Date.now()}});
+    add++;if(ask)look++}
+  return{ops,add,fix,look,had:cr.filter(r=>r.hit).length,total:cr.length}}
+const stMon=ts=>new Date(ts).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const b64b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function stmtSync(force){
+  const pw=stPw();if(!window.__standalone||!pw||!mcp||!db||!myId||stBusy)return;
+  if(!force&&Date.now()-stLast<3*36e5)return;
+  stBusy=true;stLast=Date.now();if(force){stMsg='Looking for your latest statement…';renderStmt()}
+  try{
+    const ids=((await mcp.fetchList('from:'+ST_FROM+' has:attachment after:2026/12/01',24))||{}).ids||[],done=stDone(),todo=ids.filter(i=>!done[i]).reverse();let out=[];
+    for(const id of todo.slice(-3)){
+      const r=await window.__gas('stmt_pdf',{id});if(!r||!r.pdf)continue;
+      const ways=await pdfLines(b64b(r.pdf),pw);let st=null;for(const w of ways){const x=parseStmt(w);if(x&&x.ok){st=x;break}}
+      if(!st){out.push('I opened a statement, but its totals did not add up, so I added nothing from it.');continue}
+      const p=planStmt(st);
+      for(const o of p.ops)await docT(o.id)[o.op](o.data);
+      await docL('settings','stmt').set({done:{...stDone(),[id]:{m:stMon(st.s),add:p.add,had:p.had,fix:p.fix,at:Date.now()}}});
+      out.push(stMon(st.s)+': '+(p.add?p.add+' added':'nothing missing')+', '+p.had+' already here'+(p.fix?', salary corrected to the bank\'s figure':'')+(p.look?'. '+p.look+' need a look in your Journal':'')+'.')}
+    stMsg=out.length?out.join(' '):force?(ids.length?'Up to date. The next one usually arrives between the 8th and the 13th.':'No statement in your Gmail yet. They usually arrive between the 8th and the 13th.'):stMsg;
+  }catch(e){const n=e&&e.name;stMsg=n==='PasswordException'?'That password did not open the statement. Mandiri uses your date of birth as DDMMYYYY.':e&&e.code==='unknown_action'?'The script in your Google Sheet needs its update first.':'Could not read the statement right now. I will try again later.';
+    if(n==='PasswordException'){try{localStorage.removeItem(ST_PW)}catch(x){}}else stLast=0}
+  stBusy=false;renderStmt()}
+function renderStmt(){const el=$('stmtRoot');if(!el)return;const on=!!stPw(),d=Object.values(stDone()).sort((a,b)=>b.at-a.at);
+  el.innerHTML='<div class="cd" style="margin:0 0 14px"><span class="eb">Mandiri e-statement</span><span class="small mute">'+(on?'On. When a new statement reaches your Gmail, money in that is missing is added for you.':'Mandiri never emails you when money comes in, but it does send a statement every month. iPocket can read it and add what is missing: salary, transfers from friends, everything.')+'</span>'+
+   (on?(d.length?'<div class="small" style="margin-top:10px;line-height:1.55">'+d.slice(0,3).map(x=>'<b>'+esc(x.m)+'</b> · '+esc((x.add?x.add+' added':'nothing missing')+', '+x.had+' already here')).join('<br>')+'</div>':'')+'<div class="row" style="margin-top:12px"><button type="button" data-stgo'+(stBusy?' disabled':'')+'>Check now</button><button type="button" data-stoff>'+(stOffAsk?'Tap again to turn off':'Turn off')+'</button></div>'
+      :'<form id="stForm"><label for="stPw" style="margin-top:12px">Statement password</label><input id="stPw" type="password" inputmode="numeric" autocomplete="off" placeholder="DDMMYYYY"><span class="small mute" style="font-size:12px;margin-top:6px;display:block">It stays on this phone. It is never sent to your Google Sheet or anyone else.</span><button type="submit" class="go wide" style="margin-top:12px">Turn on</button></form>')+
+   '<p class="small mute" style="margin:8px 0 0" aria-live="polite">'+esc(stMsg)+'</p></div>'}
+document.addEventListener('submit',e=>{if(e.target.id!=='stForm')return;e.preventDefault();const v=$('stPw').value.trim();if(!v){$('stPw').focus();return}try{localStorage.setItem(ST_PW,v)}catch(x){}document.activeElement?.blur?.();stmtSync(true)});
+document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
+  if(T.closest('[data-stgo]')){stmtSync(true);return}
+  if(T.closest('[data-stoff]')){if(!stOffAsk){stOffAsk=true;renderStmt();setTimeout(()=>{if(stOffAsk){stOffAsk=false;renderStmt()}},4000);return}stOffAsk=false;try{localStorage.removeItem(ST_PW)}catch(x){}stMsg='Turned off. What was added stays.';renderStmt()}});
+setTimeout(renderStmt,0);
+// Coming back to the app after a while: get what the timer added, then look for anything newer
+let visAt=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){return}if(!window.__ipPull||!mcp||Date.now()-visAt<5*60000)return;visAt=Date.now();
+  window.__ipPull().then(()=>{if(gset.lastSync&&Date.now()-gset.lastSync>15*60000)syncGmail();else stmtSync()})});
+
 setQaType('expense');
 
 // Edit sheet
@@ -1895,7 +1993,7 @@ $('eMerge').onclick=async()=>{
 };
 let eArm=false;
 $('eDel').onclick=async()=>{if(!eArm){eArm=true;$('eDel').textContent='Tap again to delete';setTimeout(()=>{eArm=false;$('eDel').textContent='Delete'},4000);return}
-  eArm=false;const id=editId;if(!id||!db)return;try{await docT(id).delete();closeSheet()}catch(e){$('eMsg').textContent='Could not delete.'}};
+  eArm=false;const id=editId;if(!id||!db)return;try{await docT(id).delete();if(id.startsWith('tx_gm_')){gset={...gset,ignored:[...(gset.ignored||[]),id.slice(6)].slice(-800)};docL('settings','gmail').set(gset)}closeSheet()}catch(e){$('eMsg').textContent='Could not delete.'}};
 
 // Gmail
 function payloadOf(res){
@@ -1961,6 +2059,7 @@ async function syncGmail(fromDate){
     $('gmProg').textContent=e&&e.code==='bad_key'?'The secret key does not match your backend. Check it below.':'Sync stopped ('+(e&&e.message||'error')+'). Try again later.';
   }
   syncing=false;$('gmBtn').disabled=$('gmBtn2').disabled=$('gmOld').disabled=false;gmIdle();
+  stmtSync();
 }
 $('gmBtn').onclick=()=>syncGmail();$('gmBtn2').onclick=()=>syncGmail();$('gmOld').onclick=()=>{if($('gmFrom').value)syncGmail($('gmFrom').value)};
 {const d=new Date();$('gmFrom').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'}
